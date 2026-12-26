@@ -50,3 +50,5 @@ On 26 December 2026, the full history through `1afdabe` contained 23 commits and
 - Reviewed flagged matches. They included the repository name, Git attribution instructions, the scenery generator's numeric constant and the loopback address in the local play instructions.
 
 Publishing the repository exposes earlier revisions, including the previous character design, as well as the current files. A pattern scan can miss sensitive information. Review any later changes before switching visibility.
+
+The follow-up scan through `328758e` included all seven hosting steps (26 commits and 82 file blobs in total). The additional matches were documentation URLs, the project identifier and descriptions of the scan itself. No new sensitive data was identified.
