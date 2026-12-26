@@ -40,3 +40,13 @@ Reviewed the event triggers and every sound in `src/audio.js`. Jump, landing and
 **Third-party code** — none found. The application uses browser APIs, and tests use built-in Node modules. There are no bundled libraries or external asset packs.
 
 The [MIT License](../LICENSE) uses the 2026 review year and the configured Git name, KhushalVardhanNeeli. See the [standard MIT text](https://opensource.org/license/mit). Retain the copyright and permission notices when redistributing copies or substantial portions of the software.
+
+## Pre-publish history scan
+
+On 26 December 2026, the full history through `1afdabe` contained 23 commits and 78 distinct file blobs. The checkout was complete. The only remote branch was `main`, with no tags. The review covered all reachable revisions, including deleted or superseded contents, paths, commit messages, authors and committers.
+
+- Searched for provider token formats, API keys, credentials in URLs, private key headers, long token-like strings, email addresses, phone numbers, IP addresses and machine-local file paths.
+- No apparent secrets, personal contact addresses or private filesystem paths were found. The single Git identity exposes the owner's GitHub username and account-linked no-reply email in commit metadata. The license also identifies the owner.
+- Reviewed flagged matches. They included the repository name, Git attribution instructions, the scenery generator's numeric constant and the loopback address in the local play instructions.
+
+Publishing the repository exposes earlier revisions, including the previous character design, as well as the current files. A pattern scan can miss sensitive information. Review any later changes before switching visibility.
