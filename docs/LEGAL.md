@@ -30,3 +30,7 @@ Reviewed both lava blocks and the winged hazard in `src/art.js` and `src/obstacl
 ## Name
 
 The title remains **Sky Hop**. Before commercial use, the owner should search for “Sky Hop” and similar names in the [USPTO trademark database](https://www.uspto.gov/trademarks/search), Apple App Store and Google Play, especially for games. Name availability has not been established.
+
+## Sound
+
+Reviewed the event triggers and every sound in `src/audio.js`. Jump, landing and collision use pitch sweeps. A milestone plays two short tones. All four use Web Audio oscillators and gain envelopes. There are no samples, recordings, backing tracks or music loops. No copied melody was identified.
