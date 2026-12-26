@@ -18,3 +18,10 @@
 - Serve the repository root directly with relative imports, an empty `.nojekyll` and an inline SVG lantern. The SVG namespace is an identifier and causes no network request.
 - Add the game canvas to keyboard navigation and show focus. Retain gesture-triggered Web Audio. Chrome under autoplay restrictions created no audio context on load or focus. After switching tabs, the first key or tap started the run and unlocked audio.
 - Tested a temporary static copy at `/endless-runner/` in desktop Chrome and touch emulation at 390 × 844 and 844 × 390. All 11 modules loaded under the prefix. Start, jump, duck, mute, collision and retry passed without console errors or failed requests.
+
+## Portfolio embedding
+
+- Use `?embed=1` for a canvas-only layout. Fit the 480 × 270 game inside the available width and height without cropping. Keep touch jumps across the entire canvas and offer a standalone link for the footer controls.
+- Focus the canvas on the first jump or start input. Loading the frame leaves the portfolio in control of focus and creates no audio context.
+- Pause on tab visibility changes and when the canvas goes offscreen. Also check CSS visibility for the same-origin portfolio because hiding a frame can leave its layout unchanged. Clear held input and discard elapsed hidden time on resume.
+- Tested the README iframe under a local project path with a scrollable parent, including a real Chrome tab switch and portrait and landscape touch emulation. The game clock stayed fixed during the tab switch. There were no console errors.
