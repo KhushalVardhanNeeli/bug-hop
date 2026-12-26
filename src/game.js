@@ -8,6 +8,15 @@ export function run(previous) {
 
 export function advance(g, input, dt) {
   g.events.length = 0
+  if (g.mode === 'title') {
+    g.time += dt
+    if (input.buffer > 0) {
+      g.mode = 'playing'
+      g.time = 0
+      input.buffer = 0
+    }
+    return
+  }
   if (g.mode === 'over') {
     g.elapsed += dt
     if (g.elapsed >= .32 && input.buffer > 0) Object.assign(g, run(g.player.skin.id))

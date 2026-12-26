@@ -1,4 +1,5 @@
-import { play, muted } from './audio.js'
+import { overlay } from './ui.js'
+import { play } from './audio.js'
 import { effects, particles } from './particles.js'
 import { best, save } from './storage.js'
 import { run, advance } from './game.js'
@@ -12,6 +13,7 @@ const ctx = canvas.getContext('2d')
 ctx.imageSmoothingEnabled = false
 export const game = run()
 game.best = best()
+game.mode = 'title'
 
 function draw() {
   ctx.save()
@@ -22,19 +24,9 @@ function draw() {
   world(ctx, game)
   particles(ctx)
   obstacles(ctx, game)
-  drawPlayer(ctx, game.player, game.time)
+  drawPlayer(ctx, game.player, game.time, game.mode === 'title')
   ctx.restore()
-  ctx.fillStyle = game.flash ? '#fff692' : '#231e43'
-  ctx.textAlign = 'right'
-  ctx.font = 'bold 12px monospace'
-  if (muted) ctx.fillText('MUTED', 54, 21)
-  ctx.fillText('BEST ' + game.best + '    SCORE ' + game.shown, 465, 21, 450)
-  if (game.mode === 'over') {
-    ctx.fillStyle = '#231e43'
-    ctx.textAlign = 'center'
-    ctx.font = 'bold 16px monospace'
-    ctx.fillText('GAME OVER  /  SPACE TO RETRY', 240, 98)
-  }
+  overlay(ctx, game)
 }
 
 const step = 1 / 120
@@ -57,3 +49,4 @@ function frame(now) {
   requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
+

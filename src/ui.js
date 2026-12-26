@@ -1,0 +1,96 @@
+import { ink } from './art.js'
+
+// Each number encodes one five-pixel row of the lettering.
+const glyphs = {
+  A:[14,17,17,31,17,17,17], B:[30,17,17,30,17,17,30],
+  C:[15,16,16,16,16,16,15], D:[30,17,17,17,17,17,30],
+  E:[31,16,16,30,16,16,31], F:[31,16,16,30,16,16,16],
+  G:[15,16,16,23,17,17,15], H:[17,17,17,31,17,17,17],
+  I:[31,4,4,4,4,4,31], J:[7,2,2,2,2,18,12],
+  K:[17,18,20,24,20,18,17], L:[16,16,16,16,16,16,31],
+  M:[17,27,21,21,17,17,17], N:[17,25,25,21,19,19,17],
+  O:[14,17,17,17,17,17,14], P:[30,17,17,30,16,16,16],
+  Q:[14,17,17,17,21,18,13], R:[30,17,17,30,20,18,17],
+  S:[15,16,16,14,1,1,30], T:[31,4,4,4,4,4,4],
+  U:[17,17,17,17,17,17,14], V:[17,17,17,17,17,10,4],
+  W:[17,17,17,21,21,27,17], X:[17,17,10,4,10,17,17],
+  Y:[17,17,10,4,4,4,4], Z:[31,1,2,4,8,16,31],
+  0:[14,17,19,21,25,17,14], 1:[4,12,4,4,4,4,14],
+  2:[14,17,1,2,4,8,31], 3:[30,1,1,14,1,1,30],
+  4:[2,6,10,18,31,2,2], 5:[31,16,16,30,1,1,30],
+  6:[14,16,16,30,17,17,14], 7:[31,1,2,4,8,8,8],
+  8:[14,17,17,14,17,17,14], 9:[14,17,17,15,1,1,14]
+}
+
+function label(c, text, center, y, s, color, pad = 0) {
+  let x = Math.round(center - (text.length*6-1)*s/2)
+  c.fillStyle = color
+  for (const letter of text) {
+    glyphs[letter]?.forEach((bits,j) => {
+      for (let i=0; i<5; i++) {
+        if (bits & (16 >> i)) c.fillRect(x+i*s-pad, y+j*s-pad, s+pad*2, s+pad*2)
+      }
+    })
+    x += 6*s
+  }
+}
+
+function logo(c, text, y, size) {
+  label(c,text,240,y+5,size,ink,4)
+  label(c,text,240,y,size,ink,4)
+  label(c,text,240,y+3,size,'#b44650',1)
+  const fill = c.createLinearGradient(0,y,0,y+size*7)
+  fill.addColorStop(0,'#fffefa')
+  fill.addColorStop(.47,'#fff6b8')
+  fill.addColorStop(.48,'#ffda58')
+  fill.addColorStop(1,'#ff9638')
+  label(c,text,240,y,size,fill,1)
+}
+
+function panel(c, x, y, w, h, color) {
+  c.fillStyle = color
+  c.fillRect(x+3,y,w-6,h)
+  c.fillRect(x,y+3,w,h-6)
+}
+
+function prompt(c, text, y, time) {
+  panel(c,177,y+2,126,23,'#513572')
+  panel(c,177,y,126,23,ink)
+  label(c,text,247,y+8,1,'#fffce2')
+  c.fillStyle = '#ffe055'
+  for (let i=0; i<5; i++) c.fillRect(188+i+Math.round(Math.sin(time*5)),y+7+i,1,9-i*2)
+}
+
+function record(c, name, n, x, y, color) {
+  const value = String(n).padStart(5,'0')
+  const size = value.length > 9 ? 1 : 2
+  label(c,name,x,y,1,'#d4dfff')
+  label(c,value,x,y+12,size,color)
+}
+
+export function overlay(c,g) {
+  if (g.mode === 'title') {
+    logo(c,'SKY HOP',49,6)
+    for (const [x,y] of [[94,49],[117,35],[369,100],[385,107],[336,29]]) {
+      const r = 3 + Math.round(Math.sin(g.time*4+x)*2)
+      c.fillStyle = '#fffad4'
+      c.fillRect(x-r,y-1,r*2,2)
+      c.fillRect(x-1,y-r,2,r*2)
+    }
+    prompt(c,'PRESS TO START',119,g.time)
+    if (g.best) label(c,'BEST '+g.best,240,243,1,'#ffe585')
+  } else if (g.mode === 'over') {
+    logo(c,'GAME OVER',36,5)
+    panel(c,107,94,266,42,ink)
+    record(c,'SCORE',174,g.score,102,'white')
+    record(c,'BEST',306,g.best,102,'#ffe55d')
+    prompt(c,'PRESS TO RETRY',148,g.elapsed)
+  } else {
+    panel(c,8,8,124,19,ink)
+    label(c,'BEST '+String(g.best).padStart(5,'0'),70,14,1,'#ffe55d')
+    panel(c,348,8,124,27,ink)
+    const number = String(g.shown).padStart(5,'0')
+    label(c,number,410,15,number.length>9 ? 1 : 2,g.flash ? '#ffcf46' : 'white')
+    if (g.flash) label(c,'NICE',410,41,1,ink)
+  }
+}
