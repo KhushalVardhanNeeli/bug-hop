@@ -2,7 +2,8 @@ import { runner, move } from './player.js'
 import { spawn, hit } from './obstacles.js'
 
 export function run() {
-  return { time: 0, player: runner(), mode: 'playing', blocks: [], delay: .4, speed: 160 }
+  return { time: 0, player: runner(), mode: 'playing', blocks: [], delay: .4, speed: 160,
+    score: 0n, shown: 0n, fraction: 0, flash: 0, scroll: 0 }
 }
 
 export function advance(g, input, dt) {
@@ -14,12 +15,24 @@ export function advance(g, input, dt) {
   }
 
   g.time += dt
+  g.speed += (300 - g.speed) * dt / 48
+  const distance = g.speed * dt
+  g.scroll = (g.scroll + distance) % 48000
+  g.fraction += distance
+  g.flash = Math.max(0, g.flash - dt)
+  if (g.fraction >= 10) {
+    g.fraction -= 10
+    g.score++
+    if (g.score % 100n === 0n) g.flash = .36
+  }
+  if (g.shown < g.score && g.fraction > 4) g.shown++
   move(g.player, input, dt)
   g.delay -= dt
   if (g.delay <= 0) spawn(g)
   for (const b of g.blocks) {
     b.x -= g.speed * dt
     if (hit(g.player, b)) {
+      g.shown = g.score
       g.mode = 'over'
       g.elapsed = 0
     }
