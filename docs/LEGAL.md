@@ -1,0 +1,14 @@
+# Sky Hop originality and release review
+
+Reviewed 26 December 2026. This is a good-faith source and visual review. It cannot establish legal clearance or rule out similarities to works outside the repository. It provides no legal advice.
+
+## File inventory
+
+The initial scan at `d447e6f` included the working copy of the revised project brief and all files outside Git's internal directory. All 17 files decoded as UTF-8 without null bytes.
+
+- Entry point and styles in `index.html`.
+- Eleven JavaScript modules in `src` covering art, audio, game, input, main, obstacles, particles, player, storage, UI and world.
+- Node tests in `tests/game.test.mjs`.
+- Four Markdown files covering instructions, play, milestones and decisions.
+
+No images, sprite sheets, audio files, fonts, archives or other binaries were found. No asset replacement was needed.
