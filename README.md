@@ -1,6 +1,6 @@
 # Sky Hop
 
-A tiny scarfed creature runs through an alpine forest. Jump past two sizes of lava blocks and leap over low flyers or duck beneath them. The sky fades through sunset and night as you travel. Each retry gives you a new look.
+A tiny living lantern runs through an alpine forest. Jump past two sizes of lava blocks and leap over low flyers or duck beneath them. The sky fades through sunset and night as you travel. Each retry gives you a new look.
 
 ## Play locally
 

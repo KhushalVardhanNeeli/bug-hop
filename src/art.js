@@ -1,46 +1,53 @@
 export const ink = '#231e43'
-const coat = { X: ink, W: '#fffbdc', S: '#ffb572', P: '#ff6562', R: '#e53552' }
-const creature = [
-  '..XX....XX..',
-  '.XWWX..XWWX.',
-  '.XPWXXXXWPX.',
-  '.XWWWWWWWWX.',
-  'XWWWWWWWWWWX',
-  'XWWXWWWWXWWX',
-  'XWWXWWWWXWWX',
-  'XWPPWXXWPPWX',
-  '.XSWWWWWWSX.',
-  '..XRRPPPRX..',
-  '..XSWWWWSX..',
-  '..XSSWWSSX..',
-  '...XXXXXX...'
+
+// Half of a hanging lantern, including the loop at its crown.
+const handles = [
+  ['....XX', '...XLL', '...XLX'],
+  ['...XXX', '..XLLL', '...X.X'],
+  ['......', '..XXXX', '..XLLX'],
+  ['....XX', '...XLW', '....XL']
 ]
 
-const ears = [
-  ['..XX..','.XWWX.','.XPWXX'],
-  ['.XX...','.XWX..','.XSWXX'],
-  ['...XX.','..XWWX','..XPWX'],
-  ['......','..XXXX','.XWWWW']
+// Glazed shell, shadow, luminous glass.
+const glazes = [
+  ['#24d5c6', '#087c94', '#a2fff0'],
+  ['#b390ff', '#7145c5', '#ffe0ff'],
+  ['#ff954d', '#b64b32', '#ffe4b9'],
+  ['#679dff', '#4352bb', '#c5faff'],
+  ['#75e38d', '#168780', '#cdfff2']
 ]
-const coats = [
-  coat,
-  { ...coat, W:'#91ffe3', S:'#2dc5cb', R:'#f45345' },
-  { ...coat, W:'#ffe979', S:'#fa963e', R:'#4560dc' },
-  { ...coat, W:'#ffbbec', S:'#bc7bff', R:'#784ad1' },
-  { ...coat, W:'#bbdfff', S:'#6caaff', R:'#ed3856' }
-]
+
+export const skinCount = handles.length * glazes.length * 2
+
+function mirror(half) {
+  return half + [...half].reverse().join('')
+}
+
+export function lantern(id) {
+  const [G, S, L] = glazes[Math.floor(id / handles.length) % glazes.length]
+  const palette = { X: ink, W: '#fffefd', G, S, L }
+  const rows = [
+    ...handles[id % handles.length],
+    '..XXXX',
+    '.XGGWW',
+    '.XGLGG',
+    'XGXXXX',
+    'XSXWLX',
+    'XSXLLX',
+    '.XGXXX',
+    '.XSGGL',
+    id < skinCount / 2 ? 'XGLLGS' : 'XSGSLL',
+    '.XXXXX'
+  ].map(mirror)
+  const blink = rows.slice()
+  blink[7] = mirror('XSXXXX')
+  return { id, rows, blink, palette }
+}
 
 export function look(previous) {
-  const total = ears.length * coats.length * 2
-  const id = previous == null ? Math.floor(Math.random()*total)
-    : (previous + 1 + Math.floor(Math.random()*(total-1))) % total
-  const half = creature.map(row => row.slice(0,6))
-  half.splice(0,3, ...ears[id % ears.length])
-  if (id >= total/2) half[3] = '.XWWSW'
-  const rows = half.map(row => row + [...row].reverse().join(''))
-  const blink = rows.slice()
-  blink[5] = 'XWWWWWWWWWWX'
-  return { id, rows, blink, palette: coats[Math.floor(id/ears.length) % coats.length] }
+  const id = previous == null ? Math.floor(Math.random() * skinCount)
+    : (previous + 1 + Math.floor(Math.random() * (skinCount - 1))) % skinCount
+  return lantern(id)
 }
 
 export function sprite(c, rows, palette, x, y, size = 2) {

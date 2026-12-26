@@ -24,14 +24,21 @@ export function move(p, input, dt) {
 }
 
 export function drawPlayer(c, p, time, idle = false) {
-  const { rows, blink, palette: coat } = p.skin
+  const { rows, blink, palette } = p.skin
   c.save()
   c.translate(p.x, floor - Math.round(p.y))
   c.scale(1 + p.squash, p.duck ? .45 : 1 - p.squash)
-  c.fillStyle = coat.R
-  c.fillRect(-18, -10, 14, 4)
-  c.fillRect(-22, -10 + Math.round(Math.sin(time * 24) * 2), 6, 4)
-  sprite(c, idle && time % 3 > 2.84 ? blink : rows, coat, -12, -28)
+  // Two loose glass beads bob behind the lantern as it runs.
+  for (let i = 0; i < 2; i++) {
+    const x = -15 - i * 7
+    const y = -8 + Math.round(Math.sin(time * (idle ? 4 : 20) - i) * (2 + i))
+    c.fillStyle = palette.G
+    c.fillRect(x - 1, y - 3, 2, 6)
+    c.fillRect(x - 3, y - 1, 6, 2)
+    c.fillStyle = palette.W
+    c.fillRect(x - 1, y - 1, 2, 2)
+  }
+  sprite(c, idle && time % 3 > 2.84 ? blink : rows, palette, -12, -28)
   c.fillStyle = ink
   const stride = !idle && !p.y && Math.sin(time * 27) > 0
   c.fillRect(-8, stride ? -6 : -4, 6, 4)

@@ -8,3 +8,7 @@
 - Allow taps to clear every hazard. Use stronger gravity after release, a 100 ms jump buffer, and a 320 ms retry delay. The minimum spawn interval of 1.1 seconds leaves recovery time after a full jump even at 300 pixels per second.
 - Track whole points with BigInt and a small distance remainder. Only the display abbreviates records over 14 digits. Save on collision and retain the record in memory when storage fails.
 - Keep tap anywhere on the canvas for jumping, with a separate touch button for ducking. Use a hand-coded pixel alphabet for the game and system monospace for control hints.
+
+## Originality review
+
+- Replace the first runner with a living lantern. Four handles, five glazes and two base patterns preserve 40 distinct looks. Keep the 12 × 13 grid, movement, hitbox and blink timing. The floating glass beads are decorative.

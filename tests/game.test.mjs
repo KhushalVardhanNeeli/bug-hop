@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { run, advance } from '../src/game.js'
-import { look } from '../src/art.js'
+import { look, lantern, skinCount } from '../src/art.js'
 import { overlay } from '../src/ui.js'
 import { runner, move } from '../src/player.js'
 import { hit } from '../src/obstacles.js'
@@ -17,17 +17,20 @@ test('distance remains exact beyond safe integers and flashes at hundreds', () =
   assert.equal(g.speed, 300)
 })
 
-test('runs change appearance and both eye states are symmetric', () => {
-  let previous
-  for (let i = 0; i < 200; i++) {
-    const skin = look(previous)
-    assert.notEqual(skin.id, previous)
+test('all lanterns have distinct mirrored art and matching blink frames', () => {
+  const designs = new Set()
+  for (let id = 0; id < skinCount; id++) {
+    const skin = lantern(id)
+    assert.notEqual(look(id).id, id)
+    assert.notDeepEqual(skin.rows, skin.blink)
     for (const row of [...skin.rows, ...skin.blink]) {
       assert.equal(row.length, 12)
       assert.equal(row, [...row].reverse().join(''))
+      for (const key of row) assert.ok(key === '.' || skin.palette[key])
     }
-    previous = skin.id
+    designs.add(JSON.stringify([skin.rows, skin.palette]))
   }
+  assert.equal(designs.size, 40)
 })
 
 test('all three screens render BigInt scores at numeric coordinates', () => {

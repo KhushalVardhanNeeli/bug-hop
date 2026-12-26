@@ -20,3 +20,9 @@ Checked the HTML links, scripts, CSS and all application modules. The only scrip
 ## Lettering
 
 The in-game title, prompts and scores use the project's 5 × 7 glyph table in `src/ui.js`, introduced in `2f0044a`. Each row is a five-bit mask. The renderer draws rectangles, outlines and a gradient. No imported font, extraction tool or evidence of copied commercial or game lettering was found. Simple pixel letters can coincide across designs. The HTML controls request the browser's generic monospace family and distribute no font.
+
+## Artwork
+
+The original runner could combine a yellow body, pointed ears and red cheeks. The new design in `src/art.js` and `src/player.js` replaces the animal silhouette with a walking lantern. It has a handle, luminous windows and a flared base. Two loose glass beads replace the scarf. No variant has animal ears, red cheeks or a yellow body. Reviewed all 40 variants together in Chrome.
+
+Reviewed both lava blocks and the winged hazard in `src/art.js` and `src/obstacles.js`. Their silhouettes, eyes and wing motion are built from short grids and rectangles. The sky, clouds, peaks, trees, trail and stars in `src/world.js` use geometry, gradients and seeded variation. No identifiable franchise artwork or external source art was apparent in these elements.
