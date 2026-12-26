@@ -1,3 +1,4 @@
+import { play, muted } from './audio.js'
 import { effects, particles } from './particles.js'
 import { best, save } from './storage.js'
 import { run, advance } from './game.js'
@@ -26,6 +27,7 @@ function draw() {
   ctx.fillStyle = game.flash ? '#fff692' : '#231e43'
   ctx.textAlign = 'right'
   ctx.font = 'bold 12px monospace'
+  if (muted) ctx.fillText('MUTED', 54, 21)
   ctx.fillText('BEST ' + game.best + '    SCORE ' + game.shown, 465, 21, 450)
   if (game.mode === 'over') {
     ctx.fillStyle = '#231e43'
@@ -44,6 +46,7 @@ function frame(now) {
     const playing = game.mode === 'playing'
     advance(game, input, step)
     effects(game, step)
+    game.events.forEach(play)
     if (playing && game.mode === 'over' && game.score > game.best) {
       game.best = game.score
       save(game.best)
