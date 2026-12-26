@@ -12,3 +12,7 @@ The initial scan at `d447e6f` included the working copy of the revised project b
 - Four Markdown files covering instructions, play, milestones and decisions.
 
 No images, sprite sheets, audio files, fonts, archives or other binaries were found. No asset replacement was needed.
+
+## Runtime references
+
+Checked the HTML links, scripts, CSS and all application modules. The only script entry is `./src/main.js`. Its import graph stays in `src`. The favicon is an inline data URI. There are no remote scripts, styles, fonts, media, URL imports, CDNs, analytics or outbound API calls. Documentation links are separate from the game.
