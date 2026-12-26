@@ -16,3 +16,7 @@ No images, sprite sheets, audio files, fonts, archives or other binaries were fo
 ## Runtime references
 
 Checked the HTML links, scripts, CSS and all application modules. The only script entry is `./src/main.js`. Its import graph stays in `src`. The favicon is an inline data URI. There are no remote scripts, styles, fonts, media, URL imports, CDNs, analytics or outbound API calls. Documentation links are separate from the game.
+
+## Lettering
+
+The in-game title, prompts and scores use the project's 5 × 7 glyph table in `src/ui.js`, introduced in `2f0044a`. Each row is a five-bit mask. The renderer draws rectangles, outlines and a gradient. No imported font, extraction tool or evidence of copied commercial or game lettering was found. Simple pixel letters can coincide across designs. The HTML controls request the browser's generic monospace family and distribute no font.
