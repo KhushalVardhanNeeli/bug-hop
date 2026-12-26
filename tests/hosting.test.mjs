@@ -24,3 +24,13 @@ test('game entry and imports stay inside a project subdirectory', () => {
   check(entries[0][1], root)
   assert.doesNotMatch(html, /(?:href|src)\s*=\s*["'](?:\/|https?:)|@import|@font-face/i)
 })
+
+test('page metadata and favicon are self-contained', () => {
+  assert.match(html, /<title>Sky Hop<\/title>/)
+  for (const field of ['description', 'viewport', 'og:title', 'og:description']) {
+    assert.ok(html.includes('"' + field + '" content="'), field)
+  }
+  const [, icon] = html.match(/href="data:image\/svg\+xml,([^"]+)"/)
+  assert.match(decodeURIComponent(icon), /^<svg .+<\/svg>$/)
+  assert.equal(readFileSync(new URL('.nojekyll', root)).length, 0)
+})
