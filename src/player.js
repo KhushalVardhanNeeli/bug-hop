@@ -1,0 +1,31 @@
+import { ink, sprite, creature, coat } from './art.js'
+import { floor } from './world.js'
+
+export const runner = () => ({ x: 78, y: 0, vy: 0, duck: false })
+
+export function move(p, input, dt) {
+  if (!p.y && input.buffer > 0) {
+    p.vy = 405
+    input.buffer = 0
+  }
+  input.buffer -= dt
+  p.vy -= (p.vy > 0 && !input.held ? 2050 : 1020) * dt
+  p.y = Math.max(0, p.y + p.vy * dt)
+  if (!p.y) p.vy = 0
+  p.duck = !p.y && input.duck
+}
+
+export function drawPlayer(c, p, time) {
+  c.save()
+  c.translate(p.x, floor - Math.round(p.y))
+  c.scale(1, p.duck ? .45 : 1)
+  c.fillStyle = coat.R
+  c.fillRect(-18, -10, 14, 4)
+  c.fillRect(-22, -10 + Math.round(Math.sin(time * 24) * 2), 6, 4)
+  sprite(c, creature, coat, -12, -28)
+  c.fillStyle = ink
+  const stride = !p.y && Math.sin(time * 27) > 0
+  c.fillRect(-8, stride ? -6 : -4, 6, 4)
+  c.fillRect(2, stride ? -4 : -6, 6, 4)
+  c.restore()
+}
