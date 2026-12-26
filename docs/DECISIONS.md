@@ -12,3 +12,9 @@
 ## Originality review
 
 - Replace the first runner with a living lantern. Four handles, five glazes and two base patterns preserve 40 distinct looks. Keep the 12 × 13 grid, movement, hitbox and blink timing. The floating glass beads are decorative.
+
+## Hosting preparation
+
+- Serve the repository root directly with relative imports, an empty `.nojekyll` and an inline SVG lantern. The SVG namespace is an identifier and causes no network request.
+- Add the game canvas to keyboard navigation and show focus. Retain gesture-triggered Web Audio. Chrome under autoplay restrictions created no audio context on load or focus. After switching tabs, the first key or tap started the run and unlocked audio.
+- Tested a temporary static copy at `/endless-runner/` in desktop Chrome and touch emulation at 390 × 844 and 844 × 390. All 11 modules loaded under the prefix. Start, jump, duck, mute, collision and retry passed without console errors or failed requests.
