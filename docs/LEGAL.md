@@ -34,3 +34,9 @@ The title remains **Sky Hop**. Before commercial use, the owner should search fo
 ## Sound
 
 Reviewed the event triggers and every sound in `src/audio.js`. Jump, landing and collision use pitch sweeps. A milestone plays two short tones. All four use Web Audio oscillators and gain envelopes. There are no samples, recordings, backing tracks or music loops. No copied melody was identified.
+
+## License and dependencies
+
+**Third-party code** — none found. The application uses browser APIs, and tests use built-in Node modules. There are no bundled libraries or external asset packs.
+
+The [MIT License](../LICENSE) uses the 2026 review year and the configured Git name, KhushalVardhanNeeli. See the [standard MIT text](https://opensource.org/license/mit). Retain the copyright and permission notices when redistributing copies or substantial portions of the software.

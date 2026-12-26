@@ -18,7 +18,7 @@ listed under "Never do these yourself" below.
 ## Status
 
 - Phase 1, build the game (10 milestones): **done**. See `TODO.md`.
-- Phase 2, originality and licensing audit: **current**.
+- Phase 2, originality and licensing audit: **done**. See `docs/LEGAL.md`.
 - Phase 3, prepare for free online hosting: **current**, after Phase 2.
 
 ## Tech rules
