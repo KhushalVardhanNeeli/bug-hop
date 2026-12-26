@@ -1,0 +1,28 @@
+import { hazards, lava, sprite } from './art.js'
+import { floor } from './world.js'
+
+export function spawn(g) {
+  const kind = g.time < 2 ? 0 : Math.floor(Math.random() * hazards.length)
+  g.blocks.push({ kind, x: 500, bottom: kind === 2 ? 16 : 0, height: hazards[kind].length * 2 })
+  g.delay = 1.1 + Math.random() * .8
+}
+
+export function hit(p, b) {
+  return Math.abs(p.x - b.x) < 17 && p.y < b.bottom + b.height - 1 &&
+    p.y + (p.duck ? 12 : 24) > b.bottom
+}
+
+export function obstacles(c, g) {
+  for (const b of g.blocks) {
+    const x = Math.round(b.x), y = floor - b.bottom - b.height
+    if (b.kind === 2) {
+      c.fillStyle = lava.X
+      const wing = Math.sin(g.time * 28) > 0 ? -4 : 6
+      for (const side of [-1, 1]) {
+        c.fillRect(x + side * 12 - 4, y + wing, 8, 6)
+        c.fillRect(x + side * 9 - 2, y + 2, 4, 6)
+      }
+    }
+    sprite(c, hazards[b.kind], lava, x - 10, y)
+  }
+}

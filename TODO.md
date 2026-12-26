@@ -2,7 +2,7 @@
 
 - [x] 1. Project skeleton, game loop, canvas scaling, blank sky and ground.
 - [x] 2. Player drawn from pixel grid, gravity, jump, duck.
-- [ ] 3. Obstacles, spawning, collision, game over, restart.
+- [x] 3. Obstacles, spawning, collision, game over, restart.
 - [ ] 4. Score, speed curve, high score.
 - [ ] 5. Parallax world, day/night sky, procedural clouds, stars, mountains.
 - [ ] 6. Particles, squash and stretch, screen shake.

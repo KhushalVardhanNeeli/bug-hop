@@ -26,3 +26,11 @@ export function sprite(c, rows, palette, x, y, size = 2) {
     }
   })
 }
+
+export const lava = { X: ink, R: '#e13851', O: '#ff803c', Y: '#fff697' }
+const base = ['XORRRRRRRX','XRXYYYXYYX','XRRXXRRXRX','XRRRRRRRRX','XXXXXXXXXX']
+export const hazards = [
+  ['..XX..XX..','.XOOXXOOX.','XYYYYOOOOX', ...base],
+  ['.XX....XX.','.XYX..XYX.','.XOXXXXOX.','XYYYYOOOOX','XYOOOOORRX','XOOORRRRRX','XORRRRRRRX','XORRRRRRRX', ...base],
+  ['..XXXXXX..','.XOOOOOOX.','XORRRRRRRX','XXYYYXYYYX','XRXYYRXYYX','.XRRRRRRX.','..XXXXXX..']
+]
