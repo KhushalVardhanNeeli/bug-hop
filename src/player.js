@@ -1,7 +1,7 @@
-import { ink, sprite, creature, coat } from './art.js'
+import { ink, sprite, look } from './art.js'
 import { floor } from './world.js'
 
-export const runner = () => ({ x: 78, y: 0, vy: 0, squash: 0, duck: false })
+export const runner = previous => ({ skin: look(previous), x: 78, y: 0, vy: 0, squash: 0, duck: false })
 
 export function move(p, input, dt) {
   const airborne = p.y > 0
@@ -23,17 +23,18 @@ export function move(p, input, dt) {
   if (!airborne && p.y) return 'jump'
 }
 
-export function drawPlayer(c, p, time) {
+export function drawPlayer(c, p, time, idle = false) {
+  const { rows, blink, palette: coat } = p.skin
   c.save()
   c.translate(p.x, floor - Math.round(p.y))
   c.scale(1 + p.squash, p.duck ? .45 : 1 - p.squash)
   c.fillStyle = coat.R
   c.fillRect(-18, -10, 14, 4)
   c.fillRect(-22, -10 + Math.round(Math.sin(time * 24) * 2), 6, 4)
-  sprite(c, creature, coat, -12, -28)
+  sprite(c, idle && time % 3 > 2.84 ? blink : rows, coat, -12, -28)
   c.fillStyle = ink
-  const stride = !p.y && Math.sin(time * 27) > 0
+  const stride = !idle && !p.y && Math.sin(time * 27) > 0
   c.fillRect(-8, stride ? -6 : -4, 6, 4)
-  c.fillRect(2, stride ? -4 : -6, 6, 4)
+  c.fillRect(2, stride || idle ? -4 : -6, 6, 4)
   c.restore()
 }

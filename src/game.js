@@ -1,8 +1,8 @@
 import { runner, move } from './player.js'
 import { spawn, hit } from './obstacles.js'
 
-export function run() {
-  return { events: [], time: 0, player: runner(), mode: 'playing', blocks: [], delay: .4, speed: 160,
+export function run(previous) {
+  return { events: [], time: 0, player: runner(previous), mode: 'playing', blocks: [], delay: .4, speed: 160,
     score: 0n, shown: 0n, fraction: 0, flash: 0, scroll: 0 }
 }
 
@@ -10,7 +10,7 @@ export function advance(g, input, dt) {
   g.events.length = 0
   if (g.mode === 'over') {
     g.elapsed += dt
-    if (g.elapsed >= .32 && input.buffer > 0) Object.assign(g, run())
+    if (g.elapsed >= .32 && input.buffer > 0) Object.assign(g, run(g.player.skin.id))
     input.buffer = 0
     return
   }

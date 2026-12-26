@@ -11,3 +11,17 @@ test('distance remains exact beyond safe integers and flashes at hundreds', () =
   assert.ok(g.flash > 0)
   assert.equal(g.speed, 300)
 })
+
+import { look } from '../src/art.js'
+test('runs change appearance and both eye states are symmetric', () => {
+  let previous
+  for (let i = 0; i < 200; i++) {
+    const skin = look(previous)
+    assert.notEqual(skin.id, previous)
+    for (const row of [...skin.rows, ...skin.blink]) {
+      assert.equal(row.length, 12)
+      assert.equal(row, [...row].reverse().join(''))
+    }
+    previous = skin.id
+  }
+})
