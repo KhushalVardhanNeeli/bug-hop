@@ -1,5 +1,7 @@
 # Sky Hop
 
+**Play online** — Pending publication. Replace this placeholder after verifying the live URL. Expected address is `https://khushalvardhanneeli.github.io/endless-runner/`. See the [publishing guide](docs/DEPLOY.md).
+
 A tiny living lantern runs through an alpine forest. Jump past two sizes of lava blocks and leap over low flyers or duck beneath them. The sky fades through sunset and night as you travel. Each retry gives you a new look.
 
 ## Play locally
@@ -32,7 +34,7 @@ The game uses native JavaScript modules, a 480 × 270 Canvas and a fixed 120 Hz 
 
 ## Tests
 
-With a recent Node.js version (tested on Node 24), run `node --test` from this directory. The suite covers all three screens, character symmetry, jump clearance, ducking, restart, large scores and an hour of simulated play.
+With a recent Node.js version (tested on Node 24), run `node --test` from this directory. The suite covers all three screens, character symmetry, jump clearance, ducking, restart, large scores an hour of simulated play, relative module paths and page metadata.
 
 ## NOTICE
 

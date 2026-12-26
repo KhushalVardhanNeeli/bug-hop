@@ -19,7 +19,7 @@ listed under "Never do these yourself" below.
 
 - Phase 1, build the game (10 milestones): **done**. See `TODO.md`.
 - Phase 2, originality and licensing audit: **done**. See `docs/LEGAL.md`.
-- Phase 3, prepare for free online hosting: **current**, after Phase 2.
+- Phase 3, prepare for free online hosting: **done**. Owner publication steps are in `docs/DEPLOY.md`.
 
 ## Tech rules
 
