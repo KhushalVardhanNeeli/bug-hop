@@ -4,3 +4,7 @@
 - Keep the new GitHub repository private until the owner chooses to publish. Use the owner's authenticated GitHub CLI and account-linked no-reply address.
 - Draw at 480 × 270 with nearest-neighbor scaling. Simulate at 120 Hz and limit catch-up after stalls to 100 ms.
 - Use short oscillator sweeps for feedback. Omit optional music to keep the jump and landing cues clear.
+- Sky Hop uses an alpine setting, lava creatures and a scarfed runner. Four ear shapes, five palettes and two forehead markings give 40 mirrored looks. Retries exclude the previous combination.
+- Allow taps to clear every hazard. Use stronger gravity after release, a 100 ms jump buffer, and a 320 ms retry delay. The minimum spawn interval of 1.1 seconds leaves recovery time after a full jump even at 300 pixels per second.
+- Track whole points with BigInt and a small distance remainder. Only the display abbreviates records over 14 digits. Save on collision and retain the record in memory when storage fails.
+- Keep tap anywhere on the canvas for jumping, with a separate touch button for ducking. Use a hand-coded pixel alphabet for the game and system monospace for control hints.

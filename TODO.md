@@ -9,4 +9,4 @@
 - [x] 7. Generated sound effects and mute toggle.
 - [x] 8. Random character generator and palettes.
 - [x] 9. Touch support, responsive scaling, title screen.
-- [ ] 10. Balance pass, bug pass, README with screenshots-free description.
+- [x] 10. Balance pass, bug pass, README with screenshots-free description.

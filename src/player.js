@@ -12,7 +12,7 @@ export function move(p, input, dt) {
     input.buffer = 0
   }
   input.buffer -= dt
-  p.vy -= (p.vy > 0 && !input.held ? 2050 : 1020) * dt
+  p.vy -= (p.vy > 0 && !input.held ? 1650 : 1020) * dt
   p.y = Math.max(0, p.y + p.vy * dt)
   if (!p.y) p.vy = 0
   p.duck = !p.y && input.duck

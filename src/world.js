@@ -137,7 +137,7 @@ export function world(c, g) {
   layers ??= [clouds, peaks, c => woods(c,173,'#5374ae',19),
     c => woods(c,192,'#286783',30), c => woods(c,213,'#17405c',22), trail].map(strip)
   layers.forEach((tile,i) => {
-    const x = Math.round((g.scroll * [.025,.075,.15,.25,.5,1][i] + (i ? 0 : g.time*3)) % 600)
+    const x = Math.round((g.scroll * [.025,.075,.15,.25,.5,1][i] + (i ? 0 : g.clouds)) % 600)
     c.drawImage(tile,-x,0)
     c.drawImage(tile,600-x,0)
   })

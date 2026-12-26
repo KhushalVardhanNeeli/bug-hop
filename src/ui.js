@@ -61,8 +61,13 @@ function prompt(c, text, y, time) {
   for (let i=0; i<5; i++) c.fillRect(188+i+Math.round(Math.sin(time*5)),y+7+i,1,9-i*2)
 }
 
+function digits(n) {
+  const value = String(n)
+  return value.length > 14 ? value[0] + 'E' + (value.length - 1) : value.padStart(5,'0')
+}
+
 function record(c, name, x, n, y, color) {
-  const value = String(n).padStart(5,'0')
+  const value = digits(n)
   const size = value.length > 9 ? 1 : 2
   label(c,name,x,y,1,'#d4dfff')
   label(c,value,x,y+12,size,color)
@@ -78,7 +83,7 @@ export function overlay(c,g) {
       c.fillRect(x-1,y-r,2,r*2)
     }
     prompt(c,'PRESS TO START',119,g.time)
-    if (g.best) label(c,'BEST '+g.best,240,243,1,'#ffe585')
+    if (g.best) label(c,'BEST '+digits(g.best),240,243,1,'#ffe585')
   } else if (g.mode === 'over') {
     logo(c,'GAME OVER',36,5)
     panel(c,107,94,266,42,ink)
@@ -87,9 +92,9 @@ export function overlay(c,g) {
     prompt(c,'PRESS TO RETRY',148,g.elapsed)
   } else {
     panel(c,8,8,124,19,ink)
-    label(c,'BEST '+String(g.best).padStart(5,'0'),70,14,1,'#ffe55d')
+    label(c,'BEST '+digits(g.best),70,14,1,'#ffe55d')
     panel(c,348,8,124,27,ink)
-    const number = String(g.shown).padStart(5,'0')
+    const number = digits(g.shown)
     label(c,number,410,15,number.length>9 ? 1 : 2,g.flash ? '#ffcf46' : 'white')
     if (g.flash) label(c,'NICE',410,41,1,ink)
   }

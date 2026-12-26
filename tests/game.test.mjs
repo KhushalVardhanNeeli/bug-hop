@@ -1,6 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { run, advance } from '../src/game.js'
+import { look } from '../src/art.js'
+import { overlay } from '../src/ui.js'
+import { runner, move } from '../src/player.js'
+import { hit } from '../src/obstacles.js'
+import { hazards } from '../src/art.js'
 
 test('distance remains exact beyond safe integers and flashes at hundreds', () => {
   const g = run()
@@ -12,7 +17,6 @@ test('distance remains exact beyond safe integers and flashes at hundreds', () =
   assert.equal(g.speed, 300)
 })
 
-import { look } from '../src/art.js'
 test('runs change appearance and both eye states are symmetric', () => {
   let previous
   for (let i = 0; i < 200; i++) {
@@ -26,7 +30,6 @@ test('runs change appearance and both eye states are symmetric', () => {
   }
 })
 
-import { overlay } from '../src/ui.js'
 test('all three screens render BigInt scores at numeric coordinates', () => {
   const c = {
     createLinearGradient: () => ({ addColorStop() {} }),
@@ -35,4 +38,60 @@ test('all three screens render BigInt scores at numeric coordinates', () => {
   for (const mode of ['title', 'playing', 'over']) {
     overlay(c, { ...run(), mode, best: 99n, elapsed: 1 })
   }
+})
+
+const dt = 1/120
+
+test('taps and held jumps can clear all hazards across the speed curve', () => {
+  for (let speed = 160; speed <= 300; speed += 5) {
+    for (const [kind, rows] of hazards.entries()) {
+      for (const held of [false,true]) {
+        const p = runner()
+        const keys = { held, buffer: .1 }
+        const lead = held ? .39 : .265
+        const b = { x: p.x + speed*lead, height: rows.length*2, bottom: kind === 2 ? 16 : 0 }
+        for (let i = 0; i < 120; i++) {
+          move(p,keys,dt)
+          b.x -= speed*dt
+          assert.ok(!hit(p,b), JSON.stringify({ speed,kind,held,i }))
+        }
+        assert.equal(p.y,0)
+      }
+    }
+  }
+})
+
+test('ducking clears a flyer but still hits a block', () => {
+  const p = runner()
+  const b = { x:p.x, bottom:16, height:14 }
+  assert.ok(hit(p,b))
+  move(p,{duck:true,buffer:0},dt)
+  assert.ok(!hit(p,b))
+  assert.ok(hit(p,{ ...b, bottom:0 }))
+})
+
+test('one-button play survives an hour with bounded obstacle count', () => {
+  const g = run()
+  const input = { held:true, buffer:0 }
+  for (let i=0; i<3600*120; i++) {
+    const b = g.blocks[0]
+    if (b && b.x > g.player.x && b.x - g.player.x <= g.speed*.39 && !g.player.y) input.buffer = .1
+    advance(g,input,dt)
+    assert.equal(g.mode,'playing')
+    assert.ok(g.blocks.length <= 4)
+  }
+  assert.ok(g.speed <= 300 && g.speed > 299)
+  assert.ok(g.score > 100000n)
+})
+
+test('restart waits for the burst and keeps the record', () => {
+  const g = { ...run(), mode:'over', elapsed:0, best:70n }
+  const input = { buffer:.1 }
+  for (let i=0; i<45; i++) advance(g,input,dt)
+  assert.equal(g.mode,'over')
+  input.buffer = .1
+  advance(g,input,dt)
+  assert.equal(g.mode,'playing')
+  assert.equal(g.score,0n)
+  assert.equal(g.best,70n)
 })
