@@ -26,3 +26,7 @@ The in-game title, prompts and scores use the project's 5 × 7 glyph table in `s
 The original runner could combine a yellow body, pointed ears and red cheeks. The new design in `src/art.js` and `src/player.js` replaces the animal silhouette with a walking lantern. It has a handle, luminous windows and a flared base. Two loose glass beads replace the scarf. No variant has animal ears, red cheeks or a yellow body. Reviewed all 40 variants together in Chrome.
 
 Reviewed both lava blocks and the winged hazard in `src/art.js` and `src/obstacles.js`. Their silhouettes, eyes and wing motion are built from short grids and rectangles. The sky, clouds, peaks, trees, trail and stars in `src/world.js` use geometry, gradients and seeded variation. No identifiable franchise artwork or external source art was apparent in these elements.
+
+## Name
+
+The title remains **Sky Hop**. Before commercial use, the owner should search for “Sky Hop” and similar names in the [USPTO trademark database](https://www.uspto.gov/trademarks/search), Apple App Store and Google Play, especially for games. Name availability has not been established.
