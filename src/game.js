@@ -2,11 +2,12 @@ import { runner, move } from './player.js'
 import { spawn, hit } from './obstacles.js'
 
 export function run() {
-  return { time: 0, player: runner(), mode: 'playing', blocks: [], delay: .4, speed: 160,
+  return { events: [], time: 0, player: runner(), mode: 'playing', blocks: [], delay: .4, speed: 160,
     score: 0n, shown: 0n, fraction: 0, flash: 0, scroll: 0 }
 }
 
 export function advance(g, input, dt) {
+  g.events.length = 0
   if (g.mode === 'over') {
     g.elapsed += dt
     if (g.elapsed >= .32 && input.buffer > 0) Object.assign(g, run())
@@ -23,10 +24,14 @@ export function advance(g, input, dt) {
   if (g.fraction >= 10) {
     g.fraction -= 10
     g.score++
-    if (g.score % 100n === 0n) g.flash = .36
+    if (g.score % 100n === 0n) {
+      g.flash = .36
+      g.events.push('milestone')
+    }
   }
   if (g.shown < g.score && g.fraction > 4) g.shown++
-  move(g.player, input, dt)
+  const action = move(g.player, input, dt)
+  if (action) g.events.push(action)
   g.delay -= dt
   if (g.delay <= 0) spawn(g)
   for (const b of g.blocks) {
@@ -35,6 +40,7 @@ export function advance(g, input, dt) {
       g.shown = g.score
       g.mode = 'over'
       g.elapsed = 0
+      g.events.push('death')
     }
   }
   if (g.blocks[0]?.x < -20) g.blocks.shift()

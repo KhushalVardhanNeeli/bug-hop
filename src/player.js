@@ -1,11 +1,14 @@
 import { ink, sprite, creature, coat } from './art.js'
 import { floor } from './world.js'
 
-export const runner = () => ({ x: 78, y: 0, vy: 0, duck: false })
+export const runner = () => ({ x: 78, y: 0, vy: 0, squash: 0, duck: false })
 
 export function move(p, input, dt) {
+  const airborne = p.y > 0
+  p.squash *= .86
   if (!p.y && input.buffer > 0) {
     p.vy = 405
+    p.squash = -.24
     input.buffer = 0
   }
   input.buffer -= dt
@@ -13,12 +16,17 @@ export function move(p, input, dt) {
   p.y = Math.max(0, p.y + p.vy * dt)
   if (!p.y) p.vy = 0
   p.duck = !p.y && input.duck
+  if (airborne && !p.y) {
+    p.squash = .3
+    return 'land'
+  }
+  if (!airborne && p.y) return 'jump'
 }
 
 export function drawPlayer(c, p, time) {
   c.save()
   c.translate(p.x, floor - Math.round(p.y))
-  c.scale(1, p.duck ? .45 : 1)
+  c.scale(1 + p.squash, p.duck ? .45 : 1 - p.squash)
   c.fillStyle = coat.R
   c.fillRect(-18, -10, 14, 4)
   c.fillRect(-22, -10 + Math.round(Math.sin(time * 24) * 2), 6, 4)

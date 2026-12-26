@@ -1,3 +1,4 @@
+import { effects, particles } from './particles.js'
 import { best, save } from './storage.js'
 import { run, advance } from './game.js'
 import { drawPlayer } from './player.js'
@@ -12,9 +13,16 @@ export const game = run()
 game.best = best()
 
 function draw() {
+  ctx.save()
+  if (game.mode === 'over' && game.elapsed < .2) {
+    const force = 4 - game.elapsed * 20
+    ctx.translate(Math.round(force*Math.sin(game.elapsed*155)), Math.round(force*Math.cos(game.elapsed*90)))
+  }
   world(ctx, game)
+  particles(ctx)
   obstacles(ctx, game)
   drawPlayer(ctx, game.player, game.time)
+  ctx.restore()
   ctx.fillStyle = game.flash ? '#fff692' : '#231e43'
   ctx.textAlign = 'right'
   ctx.font = 'bold 12px monospace'
@@ -35,6 +43,7 @@ function frame(now) {
   while (pending >= step) {
     const playing = game.mode === 'playing'
     advance(game, input, step)
+    effects(game, step)
     if (playing && game.mode === 'over' && game.score > game.best) {
       game.best = game.score
       save(game.best)

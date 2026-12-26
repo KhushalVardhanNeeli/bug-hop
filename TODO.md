@@ -5,7 +5,7 @@
 - [x] 3. Obstacles, spawning, collision, game over, restart.
 - [x] 4. Score, speed curve, high score.
 - [x] 5. Parallax world, day/night sky, procedural clouds, stars, mountains.
-- [ ] 6. Particles, squash and stretch, screen shake.
+- [x] 6. Particles, squash and stretch, screen shake.
 - [ ] 7. Generated sound effects and mute toggle.
 - [ ] 8. Random character generator and palettes.
 - [ ] 9. Touch support, responsive scaling, title screen.
