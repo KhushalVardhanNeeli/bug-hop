@@ -25,3 +25,14 @@ test('runs change appearance and both eye states are symmetric', () => {
     previous = skin.id
   }
 })
+
+import { overlay } from '../src/ui.js'
+test('all three screens render BigInt scores at numeric coordinates', () => {
+  const c = {
+    createLinearGradient: () => ({ addColorStop() {} }),
+    fillRect(...args) { assert.ok(args.every(Number.isFinite)) }
+  }
+  for (const mode of ['title', 'playing', 'over']) {
+    overlay(c, { ...run(), mode, best: 99n, elapsed: 1 })
+  }
+})

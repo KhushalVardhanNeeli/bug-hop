@@ -61,7 +61,7 @@ function prompt(c, text, y, time) {
   for (let i=0; i<5; i++) c.fillRect(188+i+Math.round(Math.sin(time*5)),y+7+i,1,9-i*2)
 }
 
-function record(c, name, n, x, y, color) {
+function record(c, name, x, n, y, color) {
   const value = String(n).padStart(5,'0')
   const size = value.length > 9 ? 1 : 2
   label(c,name,x,y,1,'#d4dfff')
