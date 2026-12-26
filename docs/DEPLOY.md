@@ -29,9 +29,18 @@ See GitHub's [visibility instructions and consequences](https://docs.github.com/
 3. Under **Branch**, choose `main`. In the adjacent folder menu choose `/ (root)`. Click **Save**.
 4. Open **Actions** and wait for the Pages deployment to pass. Return to **Settings → Pages** and click **Visit site**.
 5. Open the published address in a private browser window. Check that the lantern appears, the first key or tap starts the game, and you can jump, mute and retry. Check **Developer Tools → Console** for errors. The network requests for the game modules should stay under `/endless-runner/src/`.
-6. Replace the pending **Play online** line in [README.md](../README.md) with a link to the verified address. Commit the edit to `main`. Subsequent pushes to this branch redeploy automatically.
+6. Test the [README play link](../README.md) and [embedded view](https://khushalvardhanneeli.github.io/endless-runner/?embed=1). Only the standalone page should show the footer.
 
-If you see a 404, check the deployment result and the project path, including the final slash. Confirm the source is the root of `main`, where `index.html` and `.nojekyll` live. See GitHub's [Pages publishing source guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+## Troubleshooting a 404
+
+If [Sky Hop](https://khushalvardhanneeli.github.io/endless-runner/) returns a 404, check these four things.
+
+- **Visibility.** On GitHub Free, the repository must be public. If it is private, review the [visibility steps](#make-the-repository-public) or use the Cloudflare option below.
+- **Pages source.** Under **Settings → Pages → Deploy from a branch**, select `main` and `/ (root)`, then **Save**. This folder contains `index.html` and `.nojekyll`.
+- **First deployment.** Check **Actions**. If the Pages run is still in progress, wait a few minutes and refresh once it succeeds.
+- **Capitalization.** Paths are case-sensitive. Use the lowercase path `/endless-runner/`, including the trailing slash.
+
+See [GitHub’s 404 guide](https://docs.github.com/en/pages/getting-started-with-github-pages/troubleshooting-404-errors-for-github-pages-sites) for further checks.
 
 ## Cloudflare Pages with private Git history
 
