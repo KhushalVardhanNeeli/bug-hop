@@ -1,12 +1,12 @@
-# Publish Sky Hop
+# Publish Lantern Leap
 
-The game is ready to serve from the root of `main`. No build, package install, environment variables or custom workflow are needed. Hosting is up to the repository owner.
+The game is served from the root of `main`. No build, package install, environment variables or custom workflow are needed. Hosting is up to the repository owner.
 
-**Expected GitHub Pages address**
+**Live address**
 
 [https://khushalvardhanneeli.github.io/endless-runner/](https://khushalvardhanneeli.github.io/endless-runner/)
 
-This is the default project URL for the verified Git remote `KhushalVardhanNeeli/endless-runner`. The link is a target until deployment succeeds. If your account uses a custom Pages domain, check the address displayed by GitHub.
+This is the default project URL for the verified Git remote `KhushalVardhanNeeli/endless-runner`. If your account uses a custom Pages domain, check the address displayed by GitHub.
 
 ## GitHub Pages on GitHub Free
 
@@ -33,7 +33,7 @@ See GitHub's [visibility instructions and consequences](https://docs.github.com/
 
 ## Troubleshooting a 404
 
-If [Sky Hop](https://khushalvardhanneeli.github.io/endless-runner/) returns a 404, check these four things.
+If [Lantern Leap](https://khushalvardhanneeli.github.io/endless-runner/) returns a 404, check these four things.
 
 - **Visibility.** On GitHub Free, the repository must be public. If it is private, review the [visibility steps](#make-the-repository-public) or use the Cloudflare option below.
 - **Pages source.** Under **Settings → Pages → Deploy from a branch**, select `main` and `/ (root)`, then **Save**. This folder contains `index.html` and `.nojekyll`.

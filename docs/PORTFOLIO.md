@@ -1,10 +1,10 @@
-# Sky Hop
+# Lantern Leap
 
 Guide a living lantern through a forest that shifts from day to night, jumping lava blocks and ducking under low flyers as the pace picks up.
 
 ## How it was made
 
-Codex built Sky Hop with vanilla JavaScript and HTML5 Canvas.\
+Codex built Lantern Leap with vanilla JavaScript and HTML5 Canvas.\
 Code draws every pixel, from the lantern’s glass beads to the mountains, and synthesizes each sound with Web Audio.
 
 ## Portfolio details

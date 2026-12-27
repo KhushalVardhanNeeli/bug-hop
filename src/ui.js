@@ -75,8 +75,8 @@ function record(c, name, x, n, y, color) {
 
 export function overlay(c,g) {
   if (g.mode === 'title') {
-    logo(c,'SKY HOP',49,6)
-    for (const [x,y] of [[94,49],[117,35],[369,100],[385,107],[336,29]]) {
+    logo(c,'LANTERN LEAP',52,5)
+    for (const [x,y] of [[41,56],[65,35],[409,102],[430,96],[336,29]]) {
       const r = 3 + Math.round(Math.sin(g.time*4+x)*2)
       c.fillStyle = '#fffad4'
       c.fillRect(x-r,y-1,r*2,2)

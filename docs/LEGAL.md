@@ -1,4 +1,4 @@
-# Sky Hop originality and release review
+# Lantern Leap originality and release review
 
 Reviewed 26 December 2026. This is a good-faith source and visual review. It cannot establish legal clearance or rule out similarities to works outside the repository. It provides no legal advice.
 
@@ -23,13 +23,15 @@ The in-game title, prompts and scores use the project's 5 × 7 glyph table in `s
 
 ## Artwork
 
-The original runner could combine a yellow body, pointed ears and red cheeks. The new design in `src/art.js` and `src/player.js` replaces the animal silhouette with a walking lantern. It has a handle, luminous windows and a flared base. Two loose glass beads replace the scarf. No variant has animal ears, red cheeks or a yellow body. Reviewed all 40 variants together in Chrome.
+The original runner could combine a yellow body, pointed ears and red cheeks. The new design in `src/art.js` and `src/player.js` replaces the animal silhouette with a walking lantern. It has a handle, luminous windows and a flared base. Two loose glass beads replace the scarf. No variant has animal ears, red cheeks or a yellow body. Reviewed all 40 variants together in the browser.
 
 Reviewed both lava blocks and the winged hazard in `src/art.js` and `src/obstacles.js`. Their silhouettes, eyes and wing motion are built from short grids and rectangles. The sky, clouds, peaks, trees, trail and stars in `src/world.js` use geometry, gradients and seeded variation. No identifiable franchise artwork or external source art was apparent in these elements.
 
 ## Name
 
-The title remains **Sky Hop**. Before commercial use, the owner should search for “Sky Hop” and similar names in the [USPTO trademark database](https://www.uspto.gov/trademarks/search), Apple App Store and Google Play, especially for games. Name availability has not been established.
+The name "Sky Hop" was found in use by other games (Sky Hop Saga, Sky Hopper: Endless Hop, Sky Hoppers, SKYHOP), so the game is renamed **Lantern Leap** at the owner's request. The list of earlier titles comes from the owner.
+
+The new name is also in use. A search found both [a browser game](https://thebestgamestudio.itch.io/lantern-leap) and [a downloadable game](https://feelthefluff.itch.io/lantern-leap) with this title. This review does not establish exclusive rights or trademark availability. Before commercial use, check the [USPTO trademark database](https://www.uspto.gov/trademarks/search) and relevant app stores for similar titles.
 
 ## Sound
 
