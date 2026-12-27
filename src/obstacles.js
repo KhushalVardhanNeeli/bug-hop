@@ -2,10 +2,10 @@ import { hazards, lava, sprite } from './art.js'
 import { floor } from './world.js'
 
 export function spawn(g) {
-  const kind = g.score < 10n ? 0 : Math.floor(Math.random() * hazards.length)
+  const kind = g.intro > 0 ? 0 : Math.floor(Math.random() * hazards.length)
   g.blocks.push({ kind, x: 500, bottom: kind === 2 ? 16 : 0, height: hazards[kind].length * 2 })
   // At the cap a full jump takes .79 s, leaving at least .31 s to recover.
-  g.delay = 1.1 + (300 - g.speed) / 560 + Math.random() * .64
+  g.delay = g.intro > 0 ? 2.2 : 1.1 + (300 - g.speed) / 560 + Math.random() * .64
 }
 
 export function hit(p, b) {

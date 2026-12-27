@@ -2,7 +2,7 @@ import { runner, move } from './player.js'
 import { spawn, hit } from './obstacles.js'
 
 export function run(previous) {
-  return { events: [], clouds: 0, time: 0, player: runner(previous), mode: 'playing', blocks: [], delay: .4, speed: 160,
+  return { events: [], clouds: 0, time: 0, player: runner(previous), mode: 'playing', blocks: [], intro: 5, delay: 1.7, speed: 160,
     score: 0n, shown: 0n, fraction: 0, flash: 0, scroll: 0 }
 }
 
@@ -26,7 +26,8 @@ export function advance(g, input, dt) {
   }
 
   g.time = (g.time + dt) % (2000 * Math.PI)
-  g.speed += (300 - g.speed) * dt / 48
+  if (g.intro > 0) g.intro = Math.max(0, g.intro - dt)
+  else g.speed += (300 - g.speed) * dt / 48
   const distance = g.speed * dt
   g.scroll = (g.scroll + distance) % 48000
   g.fraction += distance

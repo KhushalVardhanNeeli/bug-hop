@@ -98,3 +98,18 @@ test('restart waits for the burst and keeps the record', () => {
   assert.equal(g.score,0n)
   assert.equal(g.best,70n)
 })
+
+test('the opening holds the starting speed and gives over four seconds before danger', () => {
+  const g = run()
+  const keys = { buffer: 0, held: true }
+  for (let i = 0; i < 600; i++) {
+    if (i === 460) keys.buffer = .1
+    advance(g, keys, dt)
+    if (i < 480) assert.ok(g.blocks.every(b => b.x > g.player.x + 17))
+    assert.ok(g.blocks.every(b => b.kind === 0))
+    assert.equal(g.speed, 160)
+  }
+  assert.equal(g.mode, 'playing')
+  for (let i = 0; i < 10; i++) advance(g, keys, dt)
+  assert.ok(g.speed > 160)
+})
