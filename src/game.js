@@ -1,9 +1,18 @@
 import { runner, move } from './player.js'
-import { spawn, hit } from './obstacles.js'
+import { spawn, hit, bonusFor } from './obstacles.js'
 
 export function run(previous) {
   return { events: [], clouds: 0, time: 0, player: runner(previous), mode: 'playing', blocks: [], intro: 5, delay: 1.7, speed: 160,
-    score: 0n, shown: 0n, fraction: 0, flash: 0, scroll: 0 }
+    untilFirefly: 2, popup: null, score: 0n, shown: 0n, fraction: 0, flash: 0, scroll: 0 }
+}
+
+function award(g, points) {
+  const before = g.score
+  g.score += points
+  if (before / 100n !== g.score / 100n) {
+    g.flash = .36
+    g.events.push('milestone')
+  }
 }
 
 export function advance(g, input, dt) {
@@ -34,15 +43,12 @@ export function advance(g, input, dt) {
   g.flash = Math.max(0, g.flash - dt)
   if (g.fraction >= 10) {
     g.fraction -= 10
-    g.score++
-    if (g.score % 100n === 0n) {
-      g.flash = .36
-      g.events.push('milestone')
-    }
+    award(g, 1n)
   }
   if (g.shown < g.score && g.fraction >= 4) g.shown++
   const action = move(g.player, input, dt)
   if (action) g.events.push(action)
+  if (g.popup && (g.popup.life -= dt) <= 0) g.popup = null
   g.delay -= dt
   if (g.delay <= 0) spawn(g)
   for (const b of g.blocks) {
@@ -52,6 +58,14 @@ export function advance(g, input, dt) {
       g.mode = 'over'
       g.elapsed = 0
       g.events.push('death')
+      break
+    }
+    const bonus = bonusFor(g.player, b)
+    if (bonus) {
+      const points = bonus === 'firefly' ? 10n : 5n
+      award(g, points)
+      g.events.push(bonus)
+      g.popup = { points, height: g.player.y, life: .55 }
     }
   }
   if (g.blocks[0]?.x < -20) g.blocks.shift()

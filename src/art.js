@@ -68,3 +68,14 @@ export const hazards = [
   ['.XX....XX.','.XYX..XYX.','.XOXXXXOX.','XYYYYOOOOX','XYOOOOORRX','XOOORRRRRX','XORRRRRRRX','XORRRRRRRX', ...base],
   ['..XXXXXX..','.XOOOOOOX.','XORRRRRRRX','XXYYYXYYYX','XRXYYRXYYX','.XRRRRRRX.','..XXXXXX..']
 ]
+
+const wings = ['.WW...WW.', '..WW.WW..', '...XXX...', '..XGLGX..', '...XGX...', '....X....']
+const glow = { W: '#eaffff', X: ink, G: '#caff52', L: '#ffffd1' }
+
+export function firefly(c, x, y, time) {
+  y += Math.round(2 * Math.sin(time * 5))
+  c.fillStyle = '#caff5238'
+  c.fillRect(x-12, y-8, 24, 16)
+  c.fillRect(x-8, y-12, 16, 24)
+  sprite(c, wings, glow, x-9, y-7)
+}

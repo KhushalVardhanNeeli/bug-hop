@@ -37,6 +37,7 @@ function sweep(from, to, duration, volume, type = 'square', delay = 0) {
 export function play(event) {
   if (!master || muted) return
   switch (event) {
+    case 'firefly': return sweep(740, 1480, .23, .09, 'sine')
     case 'jump': return sweep(330, 990, .2, .075)
     case 'land': return sweep(180, 55, .09, .17, 'triangle')
     case 'milestone':

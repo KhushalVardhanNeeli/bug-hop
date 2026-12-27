@@ -13,7 +13,8 @@ export function effects(g, dt) {
   }
   const p = g.player
   const burst = g.events.includes('death')
-  const sparks = g.events.includes('milestone')
+  const bonus = g.events.includes('near') || g.events.includes('firefly')
+  const sparks = bonus || g.events.includes('milestone')
   dust -= dt
   const step = g.mode === 'playing' && !p.y && dust <= 0
   if (step) dust = .08
@@ -25,7 +26,7 @@ export function effects(g, dt) {
       vx: bright ? Math.random()*280-140 : -30-Math.random()*75,
       vy: -Math.random()*(bright ? 170 : 60),
       life: (bright ? .32 : .1) + Math.random()*.12,
-      color: bright ? ['#ff6161','#ffdb50','#ffffff'][i%3] : '#ffedac'
+      color: bonus ? (i % 2 ? '#caff52' : '#ffffd1') : bright ? ['#ff6161','#ffdb50','#ffffff'][i%3] : '#ffedac'
     })
   }
 }

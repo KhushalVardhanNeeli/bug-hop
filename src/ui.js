@@ -2,6 +2,7 @@ import { ink } from './art.js'
 
 // Each number encodes one five-pixel row of the lettering.
 const glyphs = {
+  '+':[0,4,4,31,4,4,0],
   A:[14,17,17,31,17,17,17], B:[30,17,17,30,17,17,30],
   C:[15,16,16,16,16,16,15], D:[30,17,17,17,17,17,30],
   E:[31,16,16,30,16,16,31], F:[31,16,16,30,16,16,16],
@@ -96,6 +97,12 @@ export function overlay(c,g) {
     panel(c,348,8,124,27,ink)
     const number = digits(g.shown)
     label(c,number,410,15,number.length>9 ? 1 : 2,g.flash ? '#ffcf46' : 'white')
+    if (g.popup) {
+      const y = Math.round(159 - g.popup.height + 34 * (g.popup.life - .55))
+      const text = '+' + g.popup.points
+      label(c, text, g.player.x, y, 2, ink, 1)
+      label(c, text, g.player.x, y, 2, '#caff52')
+    }
     if (g.flash) label(c,'NICE',410,41,1,ink)
   }
 }
