@@ -1,8 +1,8 @@
 import { overlay } from './ui.js'
-import { play } from './audio.js'
+import { play, silence } from './audio.js'
 import { effects, particles } from './particles.js'
 import { best, save } from './storage.js'
-import { run, advance } from './game.js'
+import { run, advance, togglePause } from './game.js'
 import { drawPlayer } from './player.js'
 import { obstacles } from './obstacles.js'
 import { input, resetInput } from './input.js'
@@ -14,6 +14,8 @@ document.documentElement.classList.toggle('framed', framed)
 document.documentElement.classList.toggle('embed', isEmbed(location.search))
 
 export const canvas = document.querySelector('canvas')
+const pauseButton = document.querySelector('#pause')
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const ctx = canvas.getContext('2d')
 ctx.imageSmoothingEnabled = false
 export const game = run()
@@ -22,7 +24,7 @@ game.mode = 'title'
 
 function draw() {
   ctx.save()
-  if (game.mode === 'over' && game.elapsed < .2) {
+  if (!reduced.matches && game.mode === 'over' && game.elapsed < .2) {
     const force = 4 - game.elapsed * 20
     ctx.translate(Math.round(force*Math.sin(game.elapsed*155)), Math.round(force*Math.cos(game.elapsed*90)))
   }
@@ -31,13 +33,17 @@ function draw() {
   obstacles(ctx, game)
   drawPlayer(ctx, game.player, game.time, game.mode === 'title')
   ctx.restore()
-  overlay(ctx, game)
+  overlay(ctx, game, reduced.matches)
 }
 
 const clock = createClock(step => {
   const playing = game.mode === 'playing'
   advance(game, input, step)
-  effects(game, step)
+  if (playing !== (game.mode === 'playing')) {
+    pauseButton.hidden = game.mode !== 'playing'
+    document.body.classList.toggle('running', !pauseButton.hidden)
+  }
+  effects(game, step, reduced.matches)
   game.events.forEach(play)
   if (playing && game.mode === 'over' && game.score > game.best) {
     game.best = game.score
@@ -51,9 +57,31 @@ let cssHidden = false
 let inView = true
 function syncVisibility() {
   const visible = !document.hidden && inView && !cssHidden
-  clock.setVisible(visible)
+  clock.setVisible(visible && game.mode !== 'paused')
+  silence(!visible || game.mode === 'paused')
   if (!visible) resetInput()
 }
+
+function pause() {
+  if (game.mode !== 'playing' && game.mode !== 'paused') return
+  togglePause(game)
+  resetInput()
+  syncVisibility()
+  pauseButton.setAttribute('aria-label', game.mode === 'paused' ? 'Resume' : 'Pause')
+  canvas.focus({ preventScroll: true })
+  draw()
+}
+
+pauseButton.onclick = pause
+addEventListener('keydown', event => {
+  if (event.code !== 'KeyP' && event.key !== 'Escape') return
+  if (!event.repeat) pause()
+})
+canvas.addEventListener('pointerdown', event => {
+  if (game.mode !== 'paused') return
+  event.stopImmediatePropagation()
+  pause()
+}, { capture: true })
 
 document.addEventListener('visibilitychange', syncVisibility)
 if (framed) {

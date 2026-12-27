@@ -15,7 +15,13 @@ function award(g, points) {
   }
 }
 
+export function togglePause(g) {
+  if (g.mode === 'playing') g.mode = 'paused'
+  else if (g.mode === 'paused') g.mode = 'playing'
+}
+
 export function advance(g, input, dt) {
+  if (g.mode === 'paused') return
   g.events.length = 0
   if (g.mode !== 'over') g.clouds = (g.clouds + dt * 3) % 600
   if (g.mode === 'title') {

@@ -11,3 +11,15 @@ export function save(score) {
     if (score > best()) localStorage.setItem(key, String(score))
   } catch { /* Private browsing may only allow session records. */ }
 }
+
+const soundKey = 'lantern-leap.muted'
+
+export function loadMute() {
+  try { return localStorage.getItem(soundKey) === '1' }
+  catch { return false }
+}
+
+export function saveMute(muted) {
+  try { localStorage.setItem(soundKey, muted ? '1' : '0') }
+  catch { /* Keep the current preference for this page. */ }
+}

@@ -2,7 +2,7 @@ import { floor } from './world.js'
 
 export const motes = []
 let dust = 0
-export function effects(g, dt) {
+export function effects(g, dt, reduced = false) {
   for (let i = motes.length - 1; i >= 0; i--) {
     const m = motes[i]
     m.x += m.vx * dt
@@ -18,7 +18,7 @@ export function effects(g, dt) {
   dust -= dt
   const step = g.mode === 'playing' && !p.y && dust <= 0
   if (step) dust = .08
-  const count = burst ? 26 : sparks ? 12 : g.events.length ? 6 : step ? 1 : 0
+  const count = reduced ? (bonus ? 3 : 0) : burst ? 26 : sparks ? 12 : g.events.length ? 6 : step ? 1 : 0
   for (let i = 0; i < count; i++) {
     const bright = burst || sparks
     motes.push({

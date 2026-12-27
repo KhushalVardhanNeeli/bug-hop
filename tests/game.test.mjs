@@ -33,12 +33,12 @@ test('all lanterns have distinct mirrored art and matching blink frames', () => 
   assert.equal(designs.size, 40)
 })
 
-test('all three screens render BigInt scores at numeric coordinates', () => {
+test('all four screens render BigInt scores at numeric coordinates', () => {
   const c = {
     createLinearGradient: () => ({ addColorStop() {} }),
     fillRect(...args) { assert.ok(args.every(Number.isFinite)) }
   }
-  for (const mode of ['title', 'playing', 'over']) {
+  for (const mode of ['title', 'playing', 'paused', 'over']) {
     overlay(c, { ...run(), mode, best: 99n, elapsed: 1 })
   }
 })

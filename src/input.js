@@ -7,6 +7,7 @@ function mute() {
   toggle()
   sound.textContent = muted ? 'Sound off' : 'Sound on'
 }
+sound.textContent = muted ? 'Sound off' : 'Sound on'
 sound.onclick = mute
 
 const jump = new Set()
@@ -25,6 +26,7 @@ function change(keys, id, down) {
 }
 
 function key(event) {
+  if (event.code === 'Space' && event.target.tagName === 'BUTTON') return
   const down = event.type === 'keydown'
   if (event.code === 'KeyM' && down && !event.repeat) return mute()
   if (event.target === canvas && ['ArrowLeft','ArrowRight'].includes(event.code)) {

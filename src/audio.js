@@ -1,5 +1,13 @@
+import { loadMute, saveMute } from './storage.js'
+
 let context, master
-export let muted = false
+export let muted = loadMute()
+let paused = false
+
+export function silence(value) {
+  paused = value
+  if (master) master.gain.value = muted || paused ? 0 : 1
+}
 
 export function unlock() {
   if (muted || !window.AudioContext) return
@@ -16,7 +24,8 @@ export function unlock() {
 export function toggle() {
   muted = !muted
   unlock()
-  if (master) master.gain.value = muted ? 0 : 1
+  saveMute(muted)
+  silence(paused)
 }
 
 function sweep(from, to, duration, volume, type = 'square', delay = 0) {
@@ -35,7 +44,7 @@ function sweep(from, to, duration, volume, type = 'square', delay = 0) {
 }
 
 export function play(event) {
-  if (!master || muted) return
+  if (!master || muted || paused) return
   switch (event) {
     case 'firefly': return sweep(740, 1480, .23, .09, 'sine')
     case 'jump': return sweep(330, 990, .2, .075)

@@ -74,35 +74,46 @@ function record(c, name, x, n, y, color) {
   label(c,value,x,y+12,size,color)
 }
 
-export function overlay(c,g) {
+export function overlay(c,g, reduced = false) {
   if (g.mode === 'title') {
     logo(c,'LANTERN LEAP',52,5)
     for (const [x,y] of [[41,56],[65,35],[409,102],[430,96],[336,29]]) {
-      const r = 3 + Math.round(Math.sin(g.time*4+x)*2)
+      const r = reduced ? 3 : 3 + Math.round(Math.sin(g.time*4+x)*2)
       c.fillStyle = '#fffad4'
       c.fillRect(x-r,y-1,r*2,2)
       c.fillRect(x-1,y-r,2,r*2)
     }
-    prompt(c,'PRESS TO START',119,g.time)
+    prompt(c,'PRESS TO START',119,reduced ? 0 : g.time)
     if (g.best) label(c,'BEST '+digits(g.best),240,243,1,'#ffe585')
   } else if (g.mode === 'over') {
     logo(c,'GAME OVER',36,5)
     panel(c,107,94,266,42,ink)
     record(c,'SCORE',174,g.score,102,'white')
     record(c,'BEST',306,g.best,102,'#ffe55d')
-    prompt(c,'PRESS TO RETRY',148,g.elapsed)
+    prompt(c,'PRESS TO RETRY',148,reduced ? 0 : g.elapsed)
   } else {
+    panel(c,226,8,28,27,ink)
+    c.fillStyle = '#fffce2'
+    if (g.mode === 'paused') {
+      for (let i=0; i<6; i++) c.fillRect(235+i*2,15+i,2,13-i*2)
+      panel(c,166,92,148,46,ink)
+      label(c,'PAUSED',240,101,2,'#ffe055')
+      label(c,'TAP TO RESUME',240,123,1,'#fffce2')
+    } else {
+      c.fillRect(234,15,4,13)
+      c.fillRect(242,15,4,13)
+    }
     panel(c,8,8,124,19,ink)
     label(c,'BEST '+digits(g.best),70,14,1,'#ffe55d')
     panel(c,348,8,124,27,ink)
     const number = digits(g.shown)
-    label(c,number,410,15,number.length>9 ? 1 : 2,g.flash ? '#ffcf46' : 'white')
+    label(c,number,410,15,number.length>9 ? 1 : 2,g.flash && !reduced ? '#ffcf46' : 'white')
     if (g.popup) {
-      const y = Math.round(159 - g.popup.height + 34 * (g.popup.life - .55))
+      const y = Math.round(159 - g.popup.height + (reduced ? 0 : 34 * (g.popup.life - .55)))
       const text = '+' + g.popup.points
       label(c, text, g.player.x, y, 2, ink, 1)
       label(c, text, g.player.x, y, 2, '#caff52')
     }
-    if (g.flash) label(c,'NICE',410,41,1,ink)
+    if (g.flash && !reduced) label(c,'NICE',410,41,1,ink)
   }
 }

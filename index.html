@@ -12,6 +12,13 @@
   body { margin:0; background:#101328; min-height:100dvh; display:grid; place-items:center;
     color:#d0d7f7; font:bold clamp(11px,1.25vw,16px) monospace; user-select:none }
   main { width:min(96vw, calc((100dvh - 80px)*16/9),1440px) }
+  .stage { position:relative }
+  #pause {
+    position:absolute; left:50%; top:8%; translate:-50% -50%;
+    width:clamp(44px,7%,70px); min-width:0; aspect-ratio:1;
+    padding:0; background:none; border:0; box-shadow:none
+  }
+  #pause:focus-visible { outline:2px solid #fff }
   canvas { display:block; width:100%; image-rendering:pixelated; touch-action:none;
     outline:3px solid #363c64; box-shadow:0 8px #080c1c; cursor:pointer }
   canvas:focus-visible { outline-color:#a2fff0 }
@@ -43,11 +50,14 @@
   .embed footer { display:none }
 </style>
 <main>
-  <canvas tabindex="0" width="480" height="270" aria-label="Lantern Leap. Tap or press Space to start and jump. Hold to jump higher."></canvas>
+  <div class="stage">
+    <canvas tabindex="0" width="480" height="270" aria-label="Lantern Leap. Tap or press Space to start and jump. Hold to jump higher. P or Escape to pause."></canvas>
+    <button id="pause" aria-label="Pause" aria-keyshortcuts="P Escape" hidden></button>
+  </div>
   <footer>
     <span class="desktop"><kbd>Space</kbd> / <kbd>↑</kbd> Jump</span>
     <span class="desktop"><kbd>↓</kbd> Duck</span>
-    <span class="desktop">Hold to jump higher</span>
+    <span class="desktop"><kbd>P</kbd> Pause</span>
     <span class="touch">Tap to jump · Hold for height</span>
     <button id="duck" class="touch">Duck</button>
     <button title="Mute or unmute (M)" id="sound" aria-keyshortcuts="M">Sound on</button>
