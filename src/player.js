@@ -15,7 +15,8 @@ export function move(p, input, dt) {
   p.vy -= (p.vy > 0 && !input.held ? 1650 : 1020) * dt
   p.y = Math.max(0, p.y + p.vy * dt)
   if (!p.y) p.vy = 0
-  p.duck = !p.y && input.duck
+  p.duck = !p.y && (input.duck || input.swipe > 0)
+  if (input.swipe > 0) input.swipe = Math.max(0, input.swipe - dt)
   if (airborne && !p.y) {
     p.squash = .3
     return 'land'

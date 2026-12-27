@@ -3,16 +3,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lantern Leap</title>
-<meta name="description" content="In Lantern Leap, guide a tiny living lantern over lava blocks and under flying hazards in this pixel-art endless runner. Play with a keyboard, mouse or touch.">
+<meta name="description" content="Guide a glowing lantern through a mountain forest in Lantern Leap. Collect fireflies and dodge lava blocks in this pixel-art endless runner.">
 <meta property="og:title" content="Lantern Leap">
-<meta property="og:description" content="How far can you run in Lantern Leap? Jump and duck through an alpine forest as day turns to night.">
+<meta property="og:description" content="How far can you run in Lantern Leap? Catch fireflies and earn close-pass bonuses as day turns to night.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23231e43'/%3E%3Cpath fill='%2324d5c6' d='M5 2h6v3H9V3H7v2H5zM4 5h8v1h1v6h1v2H2v-2h1V6h1z'/%3E%3Cpath fill='%23231e43' d='M4 7h8v4H4z'/%3E%3Cpath fill='%23fffefd' d='M5 8h2v2H5zM9 8h2v2H9zM6 5h4v1H6z'/%3E%3C/svg%3E">
 <style>
   * { box-sizing:border-box }
   body { margin:0; background:#101328; min-height:100dvh; display:grid; place-items:center;
     color:#d0d7f7; font:bold clamp(11px,1.25vw,16px) monospace; user-select:none }
+  body.running { overflow:hidden; overscroll-behavior:none; touch-action:none }
   main { width:min(96vw, calc((100dvh - 80px)*16/9),1440px) }
-  .stage { position:relative }
+  .stage { position:relative; touch-action:none }
   #pause {
     position:absolute; left:50%; top:8%; translate:-50% -50%;
     width:clamp(44px,7%,70px); min-width:0; aspect-ratio:1;
@@ -51,14 +52,14 @@
 </style>
 <main>
   <div class="stage">
-    <canvas tabindex="0" width="480" height="270" aria-label="Lantern Leap. Tap or press Space to start and jump. Hold to jump higher. P or Escape to pause."></canvas>
+    <canvas tabindex="0" width="480" height="270" aria-label="Lantern Leap. Tap or press Space to start and jump. Hold to jump higher. Swipe down to duck. P or Escape to pause."></canvas>
     <button id="pause" aria-label="Pause" aria-keyshortcuts="P Escape" hidden></button>
   </div>
   <footer>
     <span class="desktop"><kbd>Space</kbd> / <kbd>↑</kbd> Jump</span>
     <span class="desktop"><kbd>↓</kbd> Duck</span>
     <span class="desktop"><kbd>P</kbd> Pause</span>
-    <span class="touch">Tap to jump · Hold for height</span>
+    <span class="touch">Hold to jump higher</span>
     <button id="duck" class="touch">Duck</button>
     <button title="Mute or unmute (M)" id="sound" aria-keyshortcuts="M">Sound on</button>
   </footer>

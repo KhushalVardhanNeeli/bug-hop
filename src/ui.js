@@ -2,6 +2,7 @@ import { ink } from './art.js'
 
 // Each number encodes one five-pixel row of the lettering.
 const glyphs = {
+  ',':[0,0,0,0,0,4,8],
   '+':[0,4,4,31,4,4,0],
   A:[14,17,17,31,17,17,17], B:[30,17,17,30,17,17,30],
   C:[15,16,16,16,16,16,15], D:[30,17,17,17,17,17,30],
@@ -54,7 +55,12 @@ function panel(c, x, y, w, h, color) {
   c.fillRect(x,y+3,w,h-6)
 }
 
-function prompt(c, text, y, time) {
+function prompt(c, text, y, time, touch) {
+  if (touch) {
+    panel(c,148,y,184,28,ink)
+    label(c,text,240,y+7,2,'#fffce2')
+    return
+  }
   panel(c,177,y+2,126,23,'#513572')
   panel(c,177,y,126,23,ink)
   label(c,text,247,y+8,1,'#fffce2')
@@ -74,7 +80,9 @@ function record(c, name, x, n, y, color) {
   label(c,value,x,y+12,size,color)
 }
 
-export function overlay(c,g, reduced = false) {
+export const touchHint = 'Tap to jump, swipe down to duck'
+
+export function overlay(c, g, reduced = false, touch = false) {
   if (g.mode === 'title') {
     logo(c,'LANTERN LEAP',52,5)
     for (const [x,y] of [[41,56],[65,35],[409,102],[430,96],[336,29]]) {
@@ -83,14 +91,18 @@ export function overlay(c,g, reduced = false) {
       c.fillRect(x-r,y-1,r*2,2)
       c.fillRect(x-1,y-r,2,r*2)
     }
-    prompt(c,'PRESS TO START',119,reduced ? 0 : g.time)
+    prompt(c,touch ? 'TAP TO START' : 'PRESS TO START',119,reduced ? 0 : g.time,touch)
+    if (touch) {
+      panel(c,50,154,380,28,ink)
+      label(c,touchHint.toUpperCase(),240,161,2,'#fffce2')
+    }
     if (g.best) label(c,'BEST '+digits(g.best),240,243,1,'#ffe585')
   } else if (g.mode === 'over') {
     logo(c,'GAME OVER',36,5)
     panel(c,107,94,266,42,ink)
     record(c,'SCORE',174,g.score,102,'white')
     record(c,'BEST',306,g.best,102,'#ffe55d')
-    prompt(c,'PRESS TO RETRY',148,reduced ? 0 : g.elapsed)
+    prompt(c,touch ? 'TAP TO RETRY' : 'PRESS TO RETRY',148,reduced ? 0 : g.elapsed,touch)
   } else {
     panel(c,226,8,28,27,ink)
     c.fillStyle = '#fffce2'

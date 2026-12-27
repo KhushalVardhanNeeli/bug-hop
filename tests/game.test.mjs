@@ -113,3 +113,16 @@ test('the opening holds the starting speed and gives over four seconds before da
   for (let i = 0; i < 10; i++) advance(g, keys, dt)
   assert.ok(g.speed > 160)
 })
+
+test('a released swipe ducks briefly, and a jump still takes priority', () => {
+  const p = runner()
+  const keys = { swipe: .55, duck:false, buffer:0 }
+  for (let i=0; i<60; i++) move(p,keys,dt)
+  assert.ok(p.duck)
+  for (let i=0; i<10; i++) move(p,keys,dt)
+  assert.equal(p.duck,false)
+  keys.swipe = .55
+  keys.buffer = .1
+  move(p,keys,dt)
+  assert.ok(!p.duck && p.y > 0)
+})

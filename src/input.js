@@ -1,14 +1,16 @@
 import { unlock, toggle, muted } from './audio.js'
 
-export const input = { held: false, duck: false, buffer: 0 }
+export const input = { held: false, duck: false, swipe: 0, buffer: 0 }
 const canvas = document.querySelector('canvas')
 const sound = document.querySelector('#sound')
-function mute() {
-  toggle()
+function updateSoundLabel() {
   sound.textContent = muted ? 'Sound off' : 'Sound on'
 }
-sound.textContent = muted ? 'Sound off' : 'Sound on'
-sound.onclick = mute
+updateSoundLabel()
+sound.onclick = () => {
+  toggle()
+  updateSoundLabel()
+}
 
 const jump = new Set()
 const duck = new Set()
@@ -28,7 +30,7 @@ function change(keys, id, down) {
 function key(event) {
   if (event.code === 'Space' && event.target.tagName === 'BUTTON') return
   const down = event.type === 'keydown'
-  if (event.code === 'KeyM' && down && !event.repeat) return mute()
+  if (event.code === 'KeyM' && down && !event.repeat) return sound.click()
   if (event.target === canvas && ['ArrowLeft','ArrowRight'].includes(event.code)) {
     event.preventDefault()
     return
@@ -39,20 +41,57 @@ function key(event) {
 }
 addEventListener('keydown', key)
 addEventListener('keyup', key)
+let gesture
+function cancelGesture() {
+  if (gesture) clearTimeout(gesture.timer)
+  gesture = undefined
+}
+
 export function resetInput() {
+  cancelGesture()
   jump.clear()
   duck.clear()
-  Object.assign(input, { held: false, duck: false, buffer: 0 })
+  Object.assign(input, { held: false, duck: false, swipe: 0, buffer: 0 })
 }
 addEventListener('blur', resetInput)
 
+// Give a downward swipe a brief window to claim the gesture before a
+// sustained press becomes a held jump. Quick taps jump on release.
+function beginTouch(e) {
+  const id = e.pointerId
+  const timer = setTimeout(() => {
+    gesture = undefined
+    change(jump, id, true)
+  }, 110)
+  gesture = { id, startY: e.clientY, timer }
+}
+
+canvas.onpointermove = e => {
+  if (gesture?.id !== e.pointerId || e.clientY - gesture.startY < 16) return
+  cancelGesture()
+  input.swipe = .55
+  change(duck, e.pointerId, true)
+}
+
 function bind(target, keys) {
   target.onpointerdown = e => {
-    if (e.button !== 0) return
+    if (e.button !== 0 || !e.isPrimary) return
     target.setPointerCapture(e.pointerId)
-    change(keys, e.pointerId, true)
+    if (keys === jump && e.pointerType === 'touch' && document.body.classList.contains('running')) {
+      beginTouch(e)
+    } else change(keys, e.pointerId, true)
   }
-  target.onlostpointercapture = e => change(keys, e.pointerId, false)
+  target.onpointerup = e => {
+    if (gesture?.id === e.pointerId) {
+      cancelGesture()
+      change(jump, e.pointerId, true)
+    }
+  }
+  target.onlostpointercapture = e => {
+    if (gesture?.id === e.pointerId) cancelGesture()
+    change(jump, e.pointerId, false)
+    change(duck, e.pointerId, false)
+  }
   target.oncontextmenu = e => e.preventDefault()
 }
 bind(canvas, jump)

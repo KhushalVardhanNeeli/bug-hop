@@ -15,6 +15,7 @@ document.documentElement.classList.toggle('embed', isEmbed(location.search))
 
 export const canvas = document.querySelector('canvas')
 const pauseButton = document.querySelector('#pause')
+const touch = matchMedia('(any-pointer: coarse)')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const ctx = canvas.getContext('2d')
 ctx.imageSmoothingEnabled = false
@@ -33,7 +34,7 @@ function draw() {
   obstacles(ctx, game)
   drawPlayer(ctx, game.player, game.time, game.mode === 'title')
   ctx.restore()
-  overlay(ctx, game, reduced.matches)
+  overlay(ctx, game, reduced.matches, touch.matches)
 }
 
 const clock = createClock(step => {
