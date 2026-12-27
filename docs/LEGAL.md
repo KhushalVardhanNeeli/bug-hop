@@ -1,31 +1,24 @@
 # Lantern Leap originality and release review
 
-Reviewed 26 December 2026. This is a good-faith source and visual review. It cannot establish legal clearance or rule out similarities to works outside the repository. It provides no legal advice.
+Reviewed again on 27 December 2026. This is a good-faith source and visual review. It cannot establish legal clearance or rule out similarities to works outside the repository. It provides no legal advice.
 
 ## File inventory
 
-The initial scan at `d447e6f` included the working copy of the revised project brief and all files outside Git's internal directory. All 17 files decoded as UTF-8 without null bytes.
-
-- Entry point and styles in `index.html`.
-- Eleven JavaScript modules in `src` covering art, audio, game, input, main, obstacles, particles, player, storage, UI and world.
-- Node tests in `tests/game.test.mjs`.
-- Four Markdown files covering instructions, play, milestones and decisions.
-
-No images, sprite sheets, audio files, fonts, archives or other binaries were found. No asset replacement was needed.
+The release scan covered all 27 files outside Git's internal directory. The entry page, 12 JavaScript modules, five Node test files, seven Markdown files and MIT license are UTF-8 text. The hosting marker `.nojekyll` is empty. No images, sprite sheets, audio files, fonts, archives or other binary assets were found.
 
 ## Runtime references
 
-Checked the HTML links, scripts, CSS and all application modules. The only script entry is `./src/main.js`. Its import graph stays in `src`. The favicon is an inline data URI. There are no remote scripts, styles, fonts, media, URL imports, CDNs, analytics or outbound API calls. Documentation links are separate from the game.
+Checked the HTML links, scripts, CSS and all application modules. The only script entry is `./src/main.js`. Its import graph stays in `src`. The favicon is an inline data URI. There are no remote scripts, styles, fonts, media, URL imports, CDNs, analytics or outbound API calls. The only URL in the game source is the SVG namespace in the inline favicon. It is not a resource request. Documentation links are separate from the game. The comparison to another branded runner was removed from the project brief.
 
 ## Lettering
 
-The in-game title, prompts and scores use the project's 5 × 7 glyph table in `src/ui.js`, introduced in `2f0044a`. Each row is a five-bit mask. The renderer draws rectangles, outlines and a gradient. No imported font, extraction tool or evidence of copied commercial or game lettering was found. Simple pixel letters can coincide across designs. The HTML controls request the browser's generic monospace family and distribute no font.
+The in-game title, prompts and scores use the project's 5 × 7 glyph table in `src/ui.js`, introduced in `2f0044a`. Each row is a five-bit mask. The renderer draws rectangles, outlines and a gradient. No imported font, extraction tool or evidence of copied commercial or game lettering was found. The new title uses the existing alphabet. The comma and plus sign were drawn as new row masks. Simple pixel letters can coincide across designs. The HTML controls request the browser's generic monospace family and distribute no font.
 
 ## Artwork
 
 The original runner could combine a yellow body, pointed ears and red cheeks. The new design in `src/art.js` and `src/player.js` replaces the animal silhouette with a walking lantern. It has a handle, luminous windows and a flared base. Two loose glass beads replace the scarf. No variant has animal ears, red cheeks or a yellow body. Reviewed all 40 variants together in the browser.
 
-Reviewed both lava blocks and the winged hazard in `src/art.js` and `src/obstacles.js`. Their silhouettes, eyes and wing motion are built from short grids and rectangles. The sky, clouds, peaks, trees, trail and stars in `src/world.js` use geometry, gradients and seeded variation. No identifiable franchise artwork or external source art was apparent in these elements.
+Reviewed both lava blocks and the winged hazard in `src/art.js` and `src/obstacles.js`. Their silhouettes, eyes and wing motion are built from short grids and rectangles. The sky, clouds, peaks, trees, trail and stars in `src/world.js` use geometry, gradients and seeded variation. The new firefly uses a hand-drawn wing grid, a pale center and overlapping translucent rectangles. No identifiable franchise artwork or external source art was apparent in these elements.
 
 ## Name
 
@@ -35,7 +28,7 @@ The new name is also in use. A search found both [a browser game](https://thebes
 
 ## Sound
 
-Reviewed the event triggers and every sound in `src/audio.js`. Jump, landing and collision use pitch sweeps. A milestone plays two short tones. All four use Web Audio oscillators and gain envelopes. There are no samples, recordings, backing tracks or music loops. No copied melody was identified.
+Reviewed the event triggers and every sound in `src/audio.js`. Jump, landing and collision use pitch sweeps. A milestone plays two short tones. Collecting a firefly triggers a quiet rising sine sweep. All five effects use Web Audio oscillators and gain envelopes. There are no samples, recordings, backing tracks or music loops. Review of the oscillator frequencies, timing and event triggers found no recognizable song melody.
 
 ## License and dependencies
 

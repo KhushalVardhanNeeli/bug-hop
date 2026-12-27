@@ -2,7 +2,7 @@
 
 [**Play online**](https://khushalvardhanneeli.github.io/endless-runner/)
 
-A tiny living lantern runs through an alpine forest. Jump past two sizes of lava blocks and leap over low flyers or duck beneath them. The sky fades through sunset and night as you travel. Each retry gives you a new look.
+A little glass lantern runs through an alpine forest in this game inspired by classic endless runners. Hold a jump to catch a firefly over a lava block, or slip under a low flyer for a close pass. Each retry gives your lantern a new look.
 
 ## Embedding
 
@@ -17,7 +17,7 @@ Paste this into a portfolio page. The canvas keeps its 16:9 shape and centers it
 </iframe>
 ```
 
-Click or tap to start and focus the game. The `?embed=1` view hides the footer and its touch buttons. Every obstacle can be jumped. See [portfolio copy and colors](docs/PORTFOLIO.md) and the [publishing guide](docs/DEPLOY.md#troubleshooting-a-404).
+Click or tap to start and focus the game. The `?embed=1` view hides the footer and its touch buttons. Swipe down to duck. The pause button stays on the canvas. See [portfolio copy and colors](docs/PORTFOLIO.md) and the [publishing guide](docs/DEPLOY.md#troubleshooting-a-404).
 
 ## Play locally
 
@@ -34,22 +34,31 @@ Open [localhost on port 8000](http://127.0.0.1:8000/) in a modern browser. Stop 
 | Start or retry | Space or ↑ | Tap or click the game |
 | Jump | Space or ↑ | Tap or click the game |
 | Jump higher | Hold the jump key | Hold the press |
-| Duck | Hold ↓ | Hold Duck on touch screens |
-| Toggle audio | M | Select the sound button |
+| Duck | Hold ↓ | Swipe down or hold Duck on touch screens |
+| Pause or resume | P or Esc | Press the pause or play icon at the top of the game |
+| Toggle audio | M | Select Sound in the standalone view |
 
 Every obstacle can be jumped. Try a short tap just before a block, or press earlier and hold for a longer arc. Rotate a phone to landscape for a larger view.
 
+The game pauses while hidden. A manual pause lasts until you resume. If a host overlay uses Escape to close, use P or the pause button instead. The browser remembers mute when storage is available. Reduced motion disables screen shake and score flashes and limits particles.
+
 ## Scoring
 
-Every ten world pixels earn one point. Sparks mark each hundred. Speed climbs from 160 toward 300 pixels per second. After a collision, wait about a third of a second and press again. Your best completed distance stays in this browser when local storage is available.
+The first five seconds stay at 160 pixels per second with low blocks and a wider gap. Speed then rises gradually toward 300 pixels per second.
+
+- Travel ten world pixels for **1 point**.
+- Catch a glowing firefly near the top of a held jump for **10 points**.
+- Clear an obstacle by five pixels or less for **5 points**. Each obstacle pays at most one bonus. Missing a bonus costs nothing.
+
+After a collision, wait about a third of a second and press again. Your best completed score stays in this browser when storage is available.
 
 ## How it works
 
-The game uses native JavaScript modules, a 480 × 270 Canvas and a fixed 120 Hz simulation. Pixel grids, mirrored character halves, bitmap lettering and cached scenery strips supply the artwork. Web Audio oscillators generate the four sound cues. The game makes no requests to external services.
+The game uses native JavaScript modules, a 480 × 270 Canvas and a fixed 120 Hz simulation. Pixel grids, mirrored character halves, bitmap lettering and cached scenery strips supply the artwork. Web Audio oscillators generate five sound cues. The game makes no requests to external services.
 
 ## Tests
 
-With a recent Node.js version (tested on Node 24), run `node --test` from this directory. The suite covers all three screens, character symmetry, jump clearance, ducking, restart, large scores, an hour of simulated play, relative module paths, page metadata, embed selection and pause/resume timing.
+With a recent Node.js version (tested on Node 24), run `node --test` from this directory. The suite covers all three screens, character symmetry, jump clearance, ducking, restart, large scores, an hour of simulated play, relative module paths, page metadata, embedding, manual pause, hidden frames, mute storage, swipe duration and bonuses.
 
 ## NOTICE
 

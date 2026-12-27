@@ -25,3 +25,12 @@
 - Focus the canvas on the first jump or start input. Loading the frame leaves the portfolio in control of focus and creates no audio context.
 - Pause on tab visibility changes and when the canvas goes offscreen. Also check CSS visibility for the same-origin portfolio because hiding a frame can leave its layout unchanged. Clear held input and discard elapsed hidden time on resume.
 - Tested the README iframe under a local project path with a scrollable parent, including a real tab switch and portrait and landscape touch emulation. The game clock stayed fixed during the tab switch. There were no console errors.
+
+## Lantern Leap release
+
+- Change the display name only. Keep the existing high-score storage key to preserve records. The [name review](LEGAL.md#name) documents existing uses of both titles.
+- Wait 1.7 seconds before spawning the first low block. It reaches the player after about 4.2 seconds. Cap the opening at the starting speed for five seconds and space the first low blocks 2.2 seconds apart.
+- Put the first firefly over the second block and then one every four to seven obstacles. Its center sits 90 pixels above the trail, inside the lantern's reach during a full jump. Award 10 points for collecting it or 5 for clearing a hazard by at most five pixels. Limit each obstacle to one award.
+- An early downward movement of 16 screen pixels selects a duck. A quick tap jumps on release. Holding for 110 ms starts a longer jump. The swipe lasts at least 550 ms so lifting a finger does not immediately stand the lantern up.
+- Keep manual pause independent of visibility. Stop the clock and silence audio while paused. The host portfolio can still close its dialog with Escape.
+- Remember mute with local storage. Honor reduced motion by disabling impact shake and milestone flashes, keeping bonus labels still and limiting particle bursts.
