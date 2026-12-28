@@ -43,10 +43,10 @@ export function bonusFor(p, b) {
   }
 }
 
-export function obstacles(c, g) {
+export function obstacles(c, g, night) {
   for (const b of g.blocks) {
     const x = Math.round(b.x), y = floor - b.bottom - b.height
-    if (b.pickup) firefly(c, x, floor - pickupHeight, g.time)
+    if (b.pickup) firefly(c, x, floor - pickupHeight, g.time, night)
     if (b.kind === 2) {
       c.fillStyle = lava.X
       const wing = Math.sin(g.time * 28) > 0 ? -4 : 6
@@ -54,6 +54,16 @@ export function obstacles(c, g) {
         c.fillRect(x + side * 12 - 4, y + wing, 8, 6)
         c.fillRect(x + side * 9 - 2, y + 2, 4, 6)
       }
+    }
+    // A thin warm rim separates the dark outline from the woods at night.
+    if (night > 0) {
+      c.globalAlpha = night * .72
+      c.fillStyle = '#ffb66e'
+      hazards[b.kind].forEach((row, j) => {
+        const edge = row.indexOf('X')
+        c.fillRect(x - 11 + edge*2, y + j*2 - 1, 22 - edge*4, 4)
+      })
+      c.globalAlpha = 1
     }
     sprite(c, hazards[b.kind], lava, x - 10, y)
   }

@@ -30,10 +30,10 @@ function draw() {
     const force = 4 - game.elapsed * 20
     ctx.translate(Math.round(force*Math.sin(game.elapsed*155)), Math.round(force*Math.cos(game.elapsed*90)))
   }
-  world(ctx, game)
-  halo(ctx, game.player, game.glow)
+  const night = world(ctx, game)
+  halo(ctx, game.player, game.glow, night)
   particles(ctx)
-  obstacles(ctx, game)
+  obstacles(ctx, game, night)
   drawPlayer(ctx, game.player, game.time, game.mode === 'title', reduced.matches)
   ctx.restore()
   overlay(ctx, game, reduced.matches, touch.matches)

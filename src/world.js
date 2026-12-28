@@ -1,16 +1,6 @@
-export const floor = 214
-const cycle = [
-  ['#4996ef','#96e4ff','#fff7bb'],
-  ['#8056cd','#ff9389','#ffda86'],
-  ['#151947','#47438e','#ce80b2'],
-  ['#665fc3','#ffab9c','#fff2b9']
-]
+import { palette } from './palette.js'
 
-function mix(a, b, t) {
-  const numbers = hex => hex.match(/../g).map(n => parseInt(n, 16))
-  const end = numbers(b.slice(1))
-  return 'rgb(' + numbers(a.slice(1)).map((v,i) => Math.round(v + (end[i]-v)*t)).join(',') + ')'
-}
+export const floor = 214
 
 function box(c, color, x, y, w, h) {
   c.fillStyle = color
@@ -24,12 +14,10 @@ function disc(c, color, x, y, radius) {
   }
 }
 
-function sky(c, g) {
-  const phase = Number(g.score % 1200n) / 300
-  const i = Math.floor(phase)
-  const night = Math.max(0, 1 - Math.abs(phase-2))
+function sky(c, g, colors) {
+  const { night, orbit } = colors
   const gradient = c.createLinearGradient(0, 0, 0, 176)
-  cycle[i].forEach((color,j) => gradient.addColorStop(j/2, mix(color, cycle[(i+1)%4][j], phase-i)))
+  colors.sky.forEach((color,j) => gradient.addColorStop(j/2, color))
   box(c, gradient, 0, 0, 480, floor)
   c.globalAlpha = night
   for (let s = 0; s < 90; s++) {
@@ -41,11 +29,13 @@ function sky(c, g) {
     }
   }
   c.globalAlpha = 1
-  const y = 66 + Math.round(83 * Math.sin(phase * Math.PI / 2) ** 2)
+  const y = 66 + Math.round(83 * orbit)
   disc(c, '#fffabd35', 402, y, 34)
   disc(c, '#fffabd55', 402, y, 28)
-  disc(c, night > .5 ? '#f1ffff' : '#fff9ae', 402, y, 22)
-  return night
+  disc(c, '#fff9ae', 402, y, 22)
+  c.globalAlpha = night
+  disc(c, '#f1ffff', 402, y, 22)
+  c.globalAlpha = 1
 }
 
 // Cache seamless scenery strips once. Each scroll ratio divides the course wrap.
@@ -132,14 +122,34 @@ function strip(paint) {
   return tile
 }
 
+let scenery
+function sceneryContext() {
+  const tile = document.createElement('canvas')
+  tile.width = 480
+  tile.height = floor
+  return tile.getContext('2d')
+}
+
 export function world(c, g) {
-  const night = sky(c,g)
+  const colors = palette(g.shown)
+  sky(c, g, colors)
   layers ??= [clouds, peaks, c => woods(c,173,'#5374ae',19),
     c => woods(c,192,'#286783',30), c => woods(c,213,'#17405c',22), trail].map(strip)
-  layers.forEach((tile,i) => {
+  // Tint only the silhouettes. Keep the sky gradient and hazard colors independent.
+  scenery ??= sceneryContext()
+  scenery.clearRect(0, 0, 480, floor)
+  function scroll(tile,i,target) {
     const x = Math.round((g.scroll * [.025,.075,.15,.25,.5,1][i] + (i ? 0 : g.clouds)) % 600)
-    c.drawImage(tile,-x,0)
-    c.drawImage(tile,600-x,0)
-  })
-  box(c,'rgba(24,13,75,' + night*.54 + ')',0,0,480,270)
+    target.drawImage(tile,-x,0)
+    target.drawImage(tile,600-x,0)
+  }
+  for (let i = 0; i < 5; i++) scroll(layers[i], i, scenery)
+  scenery.save()
+  scenery.globalCompositeOperation = 'source-atop'
+  scenery.globalAlpha = colors.strength
+  box(scenery, colors.tint, 0, 0, 480, floor)
+  scenery.restore()
+  c.drawImage(scenery.canvas, 0, 0)
+  scroll(layers[5], 5, c)
+  return colors.night
 }
