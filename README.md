@@ -2,7 +2,7 @@
 
 [**Play online**](https://khushalvardhanneeli.github.io/endless-runner/)
 
-A little glass lantern runs through an alpine forest in this game inspired by classic endless runners. Hold a jump to catch a firefly over a lava block, or slip under a low flyer for a close pass. Each retry gives your lantern a new look.
+A little glass lantern runs through an alpine forest in this game inspired by classic endless runners. Hold a jump to catch a firefly over a lava block, or slip under a low flyer for a close pass. Chain bonuses to light up the trail as dusk fades into night. Each retry gives your lantern a new look.
 
 ## Embedding
 
@@ -17,7 +17,7 @@ Paste this into a portfolio page. The canvas keeps its 16:9 shape and centers it
 </iframe>
 ```
 
-Click or tap to start and focus the game. The `?embed=1` view hides the footer and its touch buttons. Swipe down to duck. The pause button stays on the canvas. See [portfolio copy and colors](docs/PORTFOLIO.md) and the [publishing guide](docs/DEPLOY.md#troubleshooting-a-404).
+Click or tap to start and focus the game. The `?embed=1` view hides the footer and its touch buttons. Swipe down to duck. The pause button stays on the canvas. In this mode the game leaves Escape available to the host. A same-origin overlay can listen for it on the frame document. See [portfolio copy and colors](docs/PORTFOLIO.md) and the [publishing guide](docs/DEPLOY.md#troubleshooting-a-404).
 
 ## Play locally
 
@@ -35,12 +35,12 @@ Open [localhost on port 8000](http://127.0.0.1:8000/) in a modern browser. Stop 
 | Jump | Space or ↑ | Tap or click the game |
 | Jump higher | Hold the jump key | Hold the press |
 | Duck | Hold ↓ | Swipe down or hold Duck on touch screens |
-| Pause or resume | P or Esc | Press the pause or play icon at the top of the game |
+| Pause or resume | P in both views, Esc in standalone | Press the pause or play icon at the top of the game |
 | Toggle audio | M | Select Sound in the standalone view |
 
-Every obstacle can be jumped. Try a short tap just before a block, or press earlier and hold for a longer arc. Rotate a phone to landscape for a larger view.
+Press jump up to 100 ms before landing to jump again on contact. Every obstacle can be jumped. Try a short tap just before a block, or press earlier and hold for a longer arc. Rotate a phone to landscape for a larger view.
 
-The game pauses while hidden. A manual pause lasts until you resume. If a host overlay uses Escape to close, use P or the pause button instead. The browser remembers mute when storage is available. Reduced motion disables screen shake and score flashes and limits particles.
+The game pauses while hidden. A manual pause lasts until you resume. The browser remembers mute when storage is available. Reduced motion disables shake, squash, dust, ember trails and score flashes, and limits sparkles.
 
 ## Scoring
 
@@ -50,15 +50,19 @@ The first five seconds stay at 160 pixels per second with low blocks and a wider
 - Catch a glowing firefly near the top of a held jump for **10 points**.
 - Clear an obstacle by five pixels or less for **5 points**. Each obstacle pays at most one bonus. Missing a bonus costs nothing.
 
-After a collision, wait about a third of a second and press again. Your best completed score stays in this browser when storage is available.
+Earn another bonus within **3.5 seconds** for double points. A third bonus and each one after it pay triple while the streak lasts. The glow fades when the chain ends. You keep every point, and distance always scores at the same rate.
+
+The small lantern post marks where your best run ended. Pass it for a chime and a shower of sparks. The post is safe to run through. A collision shows your score, best, fireflies and near-misses. Wait about a third of a second and press again to retry.
+
+Your best score and the distance for that run stay in this browser when storage is available. Older scores get a marker once you set a new record.
 
 ## How it works
 
-The game uses native JavaScript modules, a 480 × 270 Canvas and a fixed 120 Hz simulation. Pixel grids, mirrored character halves, bitmap lettering and cached scenery strips supply the artwork. Web Audio oscillators generate five sound cues. The game makes no requests to external services.
+The game uses native JavaScript modules, a 480 × 270 Canvas and a fixed 120 Hz simulation. Pixel grids, mirrored character halves, bitmap lettering and cached scenery strips supply the artwork. Web Audio oscillators generate the sound cues. The game makes no requests to external services.
 
 ## Tests
 
-With a recent Node.js version (tested on Node 24), run `node --test` from this directory. The suite covers all three screens, character symmetry, jump clearance, ducking, restart, large scores, an hour of simulated play, relative module paths, page metadata, embedding, manual pause, hidden frames, mute storage, swipe duration and bonuses.
+With a recent Node.js version (tested on Node 24), run `node --test` from this directory. The suite covers all four screens, character symmetry, jump clearance, ducking, restart, large scores, an hour of simulated play, relative module paths, page metadata, embedding, manual pause, hidden frames, mute storage, swipe duration, buffered jumps, bonus streaks, palette transitions and record markers.
 
 ## NOTICE
 

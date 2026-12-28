@@ -34,3 +34,29 @@
 - An early downward movement of 16 screen pixels selects a duck. A quick tap jumps on release. Holding for 110 ms starts a longer jump. The swipe lasts at least 550 ms so lifting a finger does not immediately stand the lantern up.
 - Keep manual pause independent of visibility. Stop the clock and silence audio while paused. The host portfolio can still close its dialog with Escape.
 - Remember mute with local storage. Honor reduced motion by disabling impact shake and milestone flashes, keeping bonus labels still and limiting particle bursts.
+
+## Movement and progression
+
+- Queue a jump for 100 ms (12 simulation steps), consuming it on contact even on the last step. A touch in the last 100 ms of descent queues immediately so the usual 110 ms swipe check cannot delay it. The floor is continuous. There are no platform edges or gaps where coyote time would apply.
+- Anchor squash and stretch at the feet and round the change to whole pixels. Jump and landing kick up four small dust puffs. Reduced motion removes the deformation, dust, embers and post burst. It retains the steady light, bonus feedback and record sound.
+- A firefly or close pass starts a 3.5-second window of active play. This covers the 2.2-second opening gap with room to spare. Each qualifying bonus renews the timer and pays x1, then x2, then x3 at most. A pause freezes the timer. Expiry restores x1 without changing earned points. Distance always pays one point per ten pixels.
+- Show the multiplier only at x2 and x3. Raise the bonus sweep frequencies by 18% and 36% respectively. The extra glow reaches full strength in up to 250 ms and fades in up to two thirds of a second. Use larger bitmap labels for the streak and summary on touch displays.
+
+### Sky cycle
+
+Use the counting score so a large bonus rolls into view gradually. Ease each channel with smoothstep between these stops, then wrap at 1,200 points. Tint cached cloud, mountain and forest strips together. Keep the trail and hazards separate. Give hazards a warm rim at night and brighten the lantern halo and firefly sparks as darkness rises.
+
+| Score | Phase | Zenith | Middle | Horizon | Scenery tint | Darkness |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | Day | `#4996EF` | `#96E4FF` | `#FFF7BB` | None | 0% |
+| 200 | Dusk | `#8056CD` | `#FF9389` | `#FFDA86` | `#FF805A` at 24% | 14% |
+| 400 | Twilight | `#403783` | `#9966B9` | `#FFAB8E` | `#442474` at 40% | 62% |
+| 600 | Deep night | `#101638` | `#353B82` | `#9374AE` | `#131547` at 62% | 100% |
+| 800 | Predawn | `#38387F` | `#886ABA` | `#FFADC2` | `#442665` at 40% | 62% |
+| 1,000 | Dawn | `#665FC3` | `#FFAB9C` | `#FFF2B9` | `#FFAB92` at 19% | 14% |
+
+### Records and embedding
+
+- Store a strictly higher completed score and its whole-pixel distance together as decimal strings in one local storage entry. Track distance independently of bonus points and the 48,000-pixel scenery wrap. Preserve older score-only saves until beaten. No distance can be inferred reliably for them. Blocked storage leaves the record in memory for retries.
+- Fix the marker at the previous record distance when a run starts. Passing it alive triggers a single chime and burst. The marker has no collision box and awards no points. The end screen counts pickups and close passes once per obstacle regardless of multiplier.
+- In standalone mode Escape toggles pause. With `?embed=1`, ignore Escape entirely, including when paused. Leave focus, default behavior and propagation alone. The same-origin portfolio listens inside the frame to close its overlay. No cross-window messages are needed. P and the on-screen button still toggle pause in both modes. Hidden frames stay silent and frozen.
