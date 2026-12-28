@@ -5,7 +5,7 @@ import { best, save } from './storage.js'
 import { run, advance, togglePause } from './game.js'
 import { drawPlayer } from './player.js'
 import { obstacles } from './obstacles.js'
-import { input, resetInput } from './input.js'
+import { input, resetInput, bindControls } from './input.js'
 import { world } from './world.js'
 import { createClock, isEmbed } from './session.js'
 
@@ -20,6 +20,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const ctx = canvas.getContext('2d')
 ctx.imageSmoothingEnabled = false
 export const game = run()
+bindControls(game)
 game.best = best()
 game.mode = 'title'
 
@@ -32,7 +33,7 @@ function draw() {
   world(ctx, game)
   particles(ctx)
   obstacles(ctx, game)
-  drawPlayer(ctx, game.player, game.time, game.mode === 'title')
+  drawPlayer(ctx, game.player, game.time, game.mode === 'title', reduced.matches)
   ctx.restore()
   overlay(ctx, game, reduced.matches, touch.matches)
 }

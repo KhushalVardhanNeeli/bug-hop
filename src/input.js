@@ -1,3 +1,4 @@
+import { jumpWindow, landingSoon } from './player.js'
 import { unlock, toggle, muted } from './audio.js'
 
 export const input = { held: false, duck: false, swipe: 0, buffer: 0 }
@@ -20,7 +21,7 @@ function change(keys, id, down) {
     if (keys === jump) {
       canvas.focus({ preventScroll: true })
       unlock()
-      input.buffer = .1
+      input.buffer = jumpWindow
     }
   } else keys.delete(id)
   input.held = jump.size > 0
@@ -57,7 +58,9 @@ addEventListener('blur', resetInput)
 
 // Give a downward swipe a brief window to claim the gesture before a
 // sustained press becomes a held jump. Quick taps jump on release.
-function beginTouch(e) {
+// In the final descent, waiting for a swipe would outlast the jump buffer.
+function beginTouch(e, game) {
+  if (landingSoon(game.player)) return change(jump, e.pointerId, true)
   const id = e.pointerId
   const timer = setTimeout(() => {
     gesture = undefined
@@ -73,12 +76,12 @@ canvas.onpointermove = e => {
   change(duck, e.pointerId, true)
 }
 
-function bind(target, keys) {
+function bind(target, keys, game) {
   target.onpointerdown = e => {
     if (e.button !== 0 || !e.isPrimary) return
     target.setPointerCapture(e.pointerId)
     if (keys === jump && e.pointerType === 'touch' && document.body.classList.contains('running')) {
-      beginTouch(e)
+      beginTouch(e, game)
     } else change(keys, e.pointerId, true)
   }
   target.onpointerup = e => {
@@ -94,5 +97,7 @@ function bind(target, keys) {
   }
   target.oncontextmenu = e => e.preventDefault()
 }
-bind(canvas, jump)
-bind(document.querySelector('#duck'), duck)
+export function bindControls(game) {
+  bind(canvas, jump, game)
+  bind(document.querySelector('#duck'), duck, game)
+}

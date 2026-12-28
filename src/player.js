@@ -3,32 +3,46 @@ import { floor } from './world.js'
 
 export const runner = previous => ({ skin: look(previous), x: 78, y: 0, vy: 0, squash: 0, duck: false })
 
+export const jumpWindow = .1
+
+export function landingSoon(p) {
+  return p.y > 0 && p.vy < 0 && p.y + p.vy * jumpWindow <= 510 * jumpWindow ** 2
+}
+
+function launch(p, input) {
+  p.vy = 405
+  p.squash = -.12
+  p.duck = false
+  input.buffer = 0
+  return 'jump'
+}
+
 export function move(p, input, dt) {
   const airborne = p.y > 0
   p.squash *= .86
-  if (!p.y && input.buffer > 0) {
-    p.vy = 405
-    p.squash = -.24
-    input.buffer = 0
-  }
-  input.buffer -= dt
+  let action
+  if (!airborne && !p.vy && input.buffer > 0) action = launch(p, input)
   p.vy -= (p.vy > 0 && !input.held ? 1650 : 1020) * dt
   p.y = Math.max(0, p.y + p.vy * dt)
   if (!p.y) p.vy = 0
   p.duck = !p.y && (input.duck || input.swipe > 0)
   if (input.swipe > 0) input.swipe = Math.max(0, input.swipe - dt)
   if (airborne && !p.y) {
-    p.squash = .3
-    return 'land'
+    // Consume on contact, including the last tick of the buffer.
+    if (input.buffer > 0) return launch(p, input)
+    p.squash = .14
+    action = 'land'
   }
-  if (!airborne && p.y) return 'jump'
+  input.buffer = input.buffer > dt + 1e-9 ? input.buffer - dt : 0
+  return action
 }
 
-export function drawPlayer(c, p, time, idle = false) {
+export function drawPlayer(c, p, time, idle = false, reduced = false) {
   const { rows, blink, palette } = p.skin
   c.save()
   c.translate(p.x, floor - Math.round(p.y))
-  c.scale(1 + p.squash, p.duck ? .45 : 1 - p.squash)
+  const stretch = reduced || p.duck ? 0 : Math.round(p.squash * 12)
+  c.scale((12 + stretch) / 12, p.duck ? .45 : (14 - stretch) / 14)
   // Two loose glass beads bob behind the lantern as it runs.
   for (let i = 0; i < 2; i++) {
     const x = -15 - i * 7
