@@ -51,6 +51,9 @@ export function play(event, multiplier = 1) {
     case 'firefly': return sweep(740 * pitch, 1480 * pitch, .23, .09, 'sine')
     case 'jump': return sweep(330, 990, .2, .075)
     case 'land': return sweep(180, 55, .09, .17, 'triangle')
+    case 'post':
+      sweep(620, 1240, .32, .1, 'sine')
+      return sweep(930, 1860, .4, .06, 'sine', .06)
     case 'milestone':
       sweep(850, 850, .14, .07)
       return sweep(1280, 1280, .23, .06, 'square', .08)

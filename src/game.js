@@ -1,8 +1,9 @@
 import { runner, move } from './player.js'
 import { spawn, hit, bonusFor } from './obstacles.js'
 
-export function run(previous) {
+export function run(previous, { best = 0n, bestDistance = null } = {}) {
   return { events: [], clouds: 0, time: 0, player: runner(previous), mode: 'playing', blocks: [], intro: 5, delay: 1.7, speed: 160,
+    best, bestDistance, marker: bestDistance, passed: false, distance: 0n,
     multiplier: 1, streakLeft: 0, glow: 0, fireflies: 0, nearMisses: 0,
     untilFirefly: 2, popup: null, score: 0n, shown: 0n, fraction: 0, flash: 0, scroll: 0 }
 }
@@ -39,6 +40,10 @@ function cool(g, dt) {
   g.glow += Math.max(-step, Math.min(step, target - g.glow))
 }
 
+export function pixels(g) {
+  return g.distance + BigInt(Math.floor(g.fraction))
+}
+
 export function togglePause(g) {
   if (g.mode === 'playing') g.mode = 'paused'
   else if (g.mode === 'paused') g.mode = 'playing'
@@ -59,7 +64,7 @@ export function advance(g, input, dt) {
   }
   if (g.mode === 'over') {
     g.elapsed += dt
-    if (g.elapsed >= .32 && input.buffer > 0) Object.assign(g, run(g.player.skin.id))
+    if (g.elapsed >= .32 && input.buffer > 0) Object.assign(g, run(g.player.skin.id, g))
     input.buffer = 0
     return
   }
@@ -73,6 +78,7 @@ export function advance(g, input, dt) {
   g.fraction += distance
   g.flash = Math.max(0, g.flash - dt)
   if (g.fraction >= 10) {
+    g.distance += 10n
     g.fraction -= 10
     award(g, 1n)
   }
@@ -88,11 +94,20 @@ export function advance(g, input, dt) {
       g.shown = g.score
       g.mode = 'over'
       g.elapsed = 0
+      if (g.score > g.best) {
+        g.best = g.score
+        g.bestDistance = pixels(g)
+        g.events.push('save')
+      }
       g.events.push('death')
       break
     }
     const bonus = bonusFor(g.player, b)
     if (bonus) reward(g, bonus)
+  }
+  if (!g.passed && g.marker !== null && g.mode === 'playing' && pixels(g) > g.marker) {
+    g.passed = true
+    g.events.push('post')
   }
   if (g.blocks[0]?.x < -20) g.blocks.shift()
 }

@@ -1,15 +1,29 @@
 const key = 'sky-hop.best'
-export function best() {
+
+export function loadRecord() {
   try {
-    const n = BigInt(localStorage.getItem(key) || 0)
-    return n > 0n ? n : 0n
-  } catch { return 0n }
+    const value = localStorage.getItem(key)
+    // Older saves contain just the decimal score, including any bonuses.
+    const record = /^\d+$/.test(value) ? { score: value } : JSON.parse(value)
+    if (record && /^\d+$/.test(record.score)) {
+      const best = BigInt(record.score)
+      const pixels = /^\d+$/.test(record.distance) ? BigInt(record.distance) : 0n
+      return { best, bestDistance: best && pixels > 0n ? pixels : null }
+    }
+  } catch { /* Missing storage and malformed records start a fresh session. */ }
+  return { best: 0n, bestDistance: null }
 }
 
-export function save(score) {
+export function best() {
+  return loadRecord().best
+}
+
+export function save(score, distance) {
   try {
-    if (score > best()) localStorage.setItem(key, String(score))
-  } catch { /* Private browsing may only allow session records. */ }
+    if (score > best()) {
+      localStorage.setItem(key, JSON.stringify({ score: String(score), distance: distance?.toString() }))
+    }
+  } catch { /* Keep the record in memory if persistence is blocked. */ }
 }
 
 const soundKey = 'lantern-leap.muted'

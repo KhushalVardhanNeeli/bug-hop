@@ -1,7 +1,7 @@
 import { overlay } from './ui.js'
 import { play, silence } from './audio.js'
 import { effects, particles } from './particles.js'
-import { best, save } from './storage.js'
+import { loadRecord, save } from './storage.js'
 import { run, advance, togglePause } from './game.js'
 import { drawPlayer, halo } from './player.js'
 import { obstacles } from './obstacles.js'
@@ -19,9 +19,8 @@ const touch = matchMedia('(any-pointer: coarse)')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const ctx = canvas.getContext('2d')
 ctx.imageSmoothingEnabled = false
-export const game = run()
+export const game = run(undefined, loadRecord())
 bindControls(game)
-game.best = best()
 game.mode = 'title'
 
 function draw() {
@@ -48,10 +47,7 @@ const clock = createClock(step => {
   }
   effects(game, step, reduced.matches)
   for (const event of game.events) play(event, game.multiplier)
-  if (playing && game.mode === 'over' && game.score > game.best) {
-    game.best = game.score
-    save(game.best)
-  }
+  if (game.events.includes('save')) save(game.best, game.bestDistance)
 })
 
 // For same-origin portfolios, CSS visibility can change without an intersection event.

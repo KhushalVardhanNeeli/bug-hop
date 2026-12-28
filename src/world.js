@@ -151,5 +151,28 @@ export function world(c, g) {
   scenery.restore()
   c.drawImage(scenery.canvas, 0, 0)
   scroll(layers[5], 5, c)
+  if (g.mode !== 'title' && g.marker !== null) {
+    const gap = g.marker - g.distance
+    if (gap >= -110n && gap < 450n) {
+      post(c, g.player.x + Math.round(Number(gap) - g.fraction))
+    }
+  }
   return colors.night
+}
+
+// A slender, translucent sign behind the play lane, with no collision box.
+function post(c, x) {
+  const y = floor - 62
+  const light = c.createRadialGradient(x, y, 2, x, y, 24)
+  light.addColorStop(0, '#fff5a6d9')
+  light.addColorStop(1, '#ffb53a00')
+  box(c, light, x - 24, y - 24, 48, 48)
+  c.globalAlpha = .78
+  box(c, '#482c58', x-2, y+7, 4, 55)
+  box(c, '#ffcf63', x, y+8, 1, 54)
+  box(c, '#482c58', x-6, y-7, 12, 14)
+  box(c, '#482c58', x-3, y-10, 6, 3)
+  box(c, '#ffbc4c', x-5, y-5, 10, 10)
+  box(c, '#fffcdc', x-2, y-5, 4, 10)
+  c.globalAlpha = 1
 }

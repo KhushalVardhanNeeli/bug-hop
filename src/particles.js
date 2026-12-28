@@ -23,11 +23,12 @@ export function effects(g, dt, reduced = false) {
   }
   const burst = g.events.includes('death')
   const bonus = g.events.includes('near') || g.events.includes('firefly')
-  const sparks = bonus || g.events.includes('milestone')
+  const post = g.events.includes('post')
+  const sparks = post || bonus || g.events.includes('milestone')
   dust -= dt
   const step = g.mode === 'playing' && !p.y && dust <= 0
   if (step) dust = .08
-  const count = reduced ? (bonus ? 3 : 0) : burst ? 26 : sparks ? 12 : g.events.length ? 4 : step ? 1 : 0
+  const count = reduced ? (bonus ? 3 : 0) : burst ? 26 : post ? 18 : sparks ? 12 : g.events.length ? 4 : step ? 1 : 0
   for (let i = 0; i < count; i++) {
     const bright = burst || sparks
     motes.push({
@@ -35,7 +36,7 @@ export function effects(g, dt, reduced = false) {
       vx: bright ? Math.random()*280-140 : -30-Math.random()*75,
       vy: -Math.random()*(bright ? 170 : 60),
       life: (bright ? .32 : .09) + Math.random()*.1,
-      color: bonus ? (i % 2 ? '#caff52' : '#ffffd1') : bright ? ['#ff6161','#ffdb50','#ffffff'][i%3] : '#ffedac'
+      color: post ? (i % 2 ? '#ffcf63' : '#fffcdc') : bonus ? (i % 2 ? '#caff52' : '#ffffd1') : bright ? ['#ff6161','#ffdb50','#ffffff'][i%3] : '#ffedac'
     })
   }
 }

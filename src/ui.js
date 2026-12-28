@@ -98,11 +98,15 @@ export function overlay(c, g, reduced = false, touch = false) {
     }
     if (g.best) label(c,'BEST '+digits(g.best),240,243,1,'#ffe585')
   } else if (g.mode === 'over') {
-    logo(c,'GAME OVER',36,5)
-    panel(c,107,94,266,42,ink)
-    record(c,'SCORE',174,g.score,102,'white')
-    record(c,'BEST',306,g.best,102,'#ffe55d')
-    prompt(c,touch ? 'TAP TO RETRY' : 'PRESS TO RETRY',148,reduced ? 0 : g.elapsed,touch)
+    logo(c,'GAME OVER',29,5)
+    panel(c,107,82,266,76,ink)
+    record(c,'SCORE',174,g.score,90,'white')
+    record(c,'BEST',306,g.best,90,'#ffe55d')
+    label(c,'FIREFLIES',174,125,1,'#d4dfff')
+    label(c,'NEAR MISSES',306,125,1,'#d4dfff')
+    label(c,String(g.fireflies),174,137,2,'#caff52')
+    label(c,String(g.nearMisses),306,137,2,'#ffbc79')
+    prompt(c,touch ? 'TAP TO RETRY' : 'PRESS TO RETRY',168,reduced ? 0 : g.elapsed,touch)
   } else {
     panel(c,226,8,28,27,ink)
     c.fillStyle = '#fffce2'
