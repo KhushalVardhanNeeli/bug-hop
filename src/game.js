@@ -3,6 +3,7 @@ import { spawn, hit, bonusFor } from './obstacles.js'
 
 export function run(previous) {
   return { events: [], clouds: 0, time: 0, player: runner(previous), mode: 'playing', blocks: [], intro: 5, delay: 1.7, speed: 160,
+    multiplier: 1, streakLeft: 0, glow: 0, fireflies: 0, nearMisses: 0,
     untilFirefly: 2, popup: null, score: 0n, shown: 0n, fraction: 0, flash: 0, scroll: 0 }
 }
 
@@ -13,6 +14,29 @@ function award(g, points) {
     g.flash = .36
     g.events.push('milestone')
   }
+}
+
+function reward(g, bonus) {
+  const pickup = bonus === 'firefly'
+  if (pickup) g.fireflies++
+  else g.nearMisses++
+  g.multiplier = g.streakLeft > 0 ? Math.min(3, g.multiplier + 1) : 1
+  g.streakLeft = 3.5
+  const points = (pickup ? 10n : 5n) * BigInt(g.multiplier)
+  award(g, points)
+  g.events.push(bonus)
+  g.popup = { points, height: g.player.y, life: .55 }
+}
+
+function cool(g, dt) {
+  g.streakLeft = Math.max(0, g.streakLeft - dt)
+  if (g.streakLeft < 1e-9) {
+    g.streakLeft = 0
+    g.multiplier = 1
+  }
+  const target = (g.multiplier - 1) / 2
+  const step = dt * (target > g.glow ? 4 : 1.5)
+  g.glow += Math.max(-step, Math.min(step, target - g.glow))
 }
 
 export function togglePause(g) {
@@ -40,6 +64,7 @@ export function advance(g, input, dt) {
     return
   }
 
+  cool(g, dt)
   g.time = (g.time + dt) % (2000 * Math.PI)
   if (g.intro > 0) g.intro = Math.max(0, g.intro - dt)
   else g.speed += (300 - g.speed) * dt / 48
@@ -67,12 +92,7 @@ export function advance(g, input, dt) {
       break
     }
     const bonus = bonusFor(g.player, b)
-    if (bonus) {
-      const points = bonus === 'firefly' ? 10n : 5n
-      award(g, points)
-      g.events.push(bonus)
-      g.popup = { points, height: g.player.y, life: .55 }
-    }
+    if (bonus) reward(g, bonus)
   }
   if (g.blocks[0]?.x < -20) g.blocks.shift()
 }

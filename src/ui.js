@@ -120,6 +120,10 @@ export function overlay(c, g, reduced = false, touch = false) {
     panel(c,348,8,124,27,ink)
     const number = digits(g.shown)
     label(c,number,410,15,number.length>9 ? 1 : 2,g.flash && !reduced ? '#ffcf46' : 'white')
+    if (g.multiplier > 1) {
+      panel(c,315,13,28,17,ink)
+      label(c,'X' + g.multiplier,329,18,1,g.multiplier === 3 ? '#ffac52' : '#ffe585')
+    }
     if (g.popup) {
       const y = Math.round(159 - g.popup.height + (reduced ? 0 : 34 * (g.popup.life - .55)))
       const text = '+' + g.popup.points

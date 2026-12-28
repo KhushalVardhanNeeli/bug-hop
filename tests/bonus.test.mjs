@@ -74,3 +74,35 @@ test('collisions and generous clearance do not receive near-miss points', () => 
     assert.equal(g.score, BigInt(Math.floor(g.scroll/10)))
   }
 })
+
+test('mixed rewards chain to x3, leave distance alone and fade on timeout', () => {
+  const g = run()
+  g.delay = 100
+  const input = { buffer: 0 }
+  function collect(pickup) {
+    Object.assign(g.player, { y: pickup ? 76 : 0, vy: 0 })
+    g.blocks = [{ pickup, close: true, x: g.player.x - (pickup ? 0 : 16), bottom: 0, height: 16 }]
+    advance(g, input, dt)
+    g.blocks = []
+    return g.popup.points
+  }
+  assert.equal(collect(true), 10n)
+  assert.equal(collect(false), 10n)
+  assert.equal(collect(true), 30n)
+  assert.equal(collect(false), 15n)
+  assert.deepEqual([g.fireflies, g.nearMisses], [2, 2])
+  g.mode = 'paused'
+  advance(g, input, 4)
+  assert.equal(g.streakLeft, 3.5)
+  g.mode = 'playing'
+  for (let i=0; i<419; i++) advance(g, input, dt)
+  assert.equal(g.multiplier, 3)
+  assert.equal(g.glow, 1)
+  advance(g, input, dt)
+  assert.equal(g.multiplier, 1)
+  assert.ok(g.glow > .9 && g.glow < 1)
+  for (let i=0; i<90; i++) advance(g, input, dt)
+  assert.equal(g.glow, 0)
+  assert.equal(collect(false), 5n)
+  assert.equal(g.score, BigInt(Math.floor(g.scroll / 10)) + 70n)
+})

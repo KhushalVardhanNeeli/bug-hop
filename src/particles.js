@@ -1,17 +1,26 @@
 import { floor } from './world.js'
 
 export const motes = []
-let dust = 0
+let dust = 0, ember = 0
 export function effects(g, dt, reduced = false) {
   for (let i = motes.length - 1; i >= 0; i--) {
     const m = motes[i]
     m.x += m.vx * dt
     m.y += m.vy * dt
-    m.vy += 340 * dt
+    if (!m.ember) m.vy += 340 * dt
     m.life -= dt
     if (m.life <= 0) motes.splice(i, 1)
   }
   const p = g.player
+  ember -= dt
+  if (!reduced && g.mode === 'playing' && g.glow > .05 && ember <= 0) {
+    ember = .14 - .08 * g.glow
+    motes.push({
+      ember: true, x: p.x - 8, y: floor - p.y - (p.duck ? 6 : 13),
+      vx: -80, vy: -14 - Math.random() * 26, life: .28,
+      color: Math.random() < .5 ? '#ffad4a' : '#fff6ac'
+    })
+  }
   const burst = g.events.includes('death')
   const bonus = g.events.includes('near') || g.events.includes('firefly')
   const sparks = bonus || g.events.includes('milestone')

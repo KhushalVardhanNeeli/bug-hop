@@ -3,7 +3,7 @@ import { play, silence } from './audio.js'
 import { effects, particles } from './particles.js'
 import { best, save } from './storage.js'
 import { run, advance, togglePause } from './game.js'
-import { drawPlayer } from './player.js'
+import { drawPlayer, halo } from './player.js'
 import { obstacles } from './obstacles.js'
 import { input, resetInput, bindControls } from './input.js'
 import { world } from './world.js'
@@ -31,6 +31,7 @@ function draw() {
     ctx.translate(Math.round(force*Math.sin(game.elapsed*155)), Math.round(force*Math.cos(game.elapsed*90)))
   }
   world(ctx, game)
+  halo(ctx, game.player, game.glow)
   particles(ctx)
   obstacles(ctx, game)
   drawPlayer(ctx, game.player, game.time, game.mode === 'title', reduced.matches)
@@ -46,7 +47,7 @@ const clock = createClock(step => {
     document.body.classList.toggle('running', !pauseButton.hidden)
   }
   effects(game, step, reduced.matches)
-  game.events.forEach(play)
+  for (const event of game.events) play(event, game.multiplier)
   if (playing && game.mode === 'over' && game.score > game.best) {
     game.best = game.score
     save(game.best)

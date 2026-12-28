@@ -43,10 +43,12 @@ function sweep(from, to, duration, volume, type = 'square', delay = 0) {
   voice.stop(start + duration)
 }
 
-export function play(event) {
+export function play(event, multiplier = 1) {
   if (!master || muted || paused) return
+  const pitch = 1 + .18 * (multiplier - 1)
   switch (event) {
-    case 'firefly': return sweep(740, 1480, .23, .09, 'sine')
+    case 'near': return sweep(560 * pitch, 840 * pitch, .14, .07, 'sine')
+    case 'firefly': return sweep(740 * pitch, 1480 * pitch, .23, .09, 'sine')
     case 'jump': return sweep(330, 990, .2, .075)
     case 'land': return sweep(180, 55, .09, .17, 'triangle')
     case 'milestone':

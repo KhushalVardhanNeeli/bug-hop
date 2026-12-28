@@ -60,3 +60,16 @@ export function drawPlayer(c, p, time, idle = false, reduced = false) {
   c.fillRect(2, stride || idle ? -4 : -6, 6, 4)
   c.restore()
 }
+
+export function halo(c, p, glow, night = 0) {
+  const x = p.x, y = floor - Math.round(p.y) - (p.duck ? 7 : 15)
+  const radius = Math.round(26 + 12 * glow + 9 * night)
+  const light = c.createRadialGradient(x, y, 5, x, y, radius)
+  light.addColorStop(0, '#fff9ae')
+  light.addColorStop(.48, '#ffbb5688')
+  light.addColorStop(1, '#ffa33800')
+  c.globalAlpha = .22 + glow * .48 + night * .28
+  c.fillStyle = light
+  c.fillRect(x-radius, y-radius, radius*2, radius*2)
+  c.globalAlpha = 1
+}
