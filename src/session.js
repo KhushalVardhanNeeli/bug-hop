@@ -2,6 +2,10 @@ export function isEmbed(search) {
   return new URLSearchParams(search).get('embed') === '1'
 }
 
+export function pauseKey(event, embedded) {
+  return !event.repeat && (event.code === 'KeyP' || (!embedded && event.key === 'Escape'))
+}
+
 // Start a fresh timing interval whenever the page or the frame becomes visible.
 export function createClock(update) {
   const step = 1 / 120

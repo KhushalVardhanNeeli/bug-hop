@@ -7,14 +7,19 @@ import { drawPlayer, halo } from './player.js'
 import { obstacles } from './obstacles.js'
 import { input, resetInput, bindControls } from './input.js'
 import { world } from './world.js'
-import { createClock, isEmbed } from './session.js'
+import { createClock, isEmbed, pauseKey } from './session.js'
 
+const embedded = isEmbed(location.search)
 const framed = window.self !== window.top
 document.documentElement.classList.toggle('framed', framed)
-document.documentElement.classList.toggle('embed', isEmbed(location.search))
+document.documentElement.classList.toggle('embed', embedded)
 
 export const canvas = document.querySelector('canvas')
 const pauseButton = document.querySelector('#pause')
+if (embedded) {
+  pauseButton.setAttribute('aria-keyshortcuts', 'P')
+  canvas.setAttribute('aria-label', canvas.getAttribute('aria-label').replace('P or Escape', 'P'))
+}
 const touch = matchMedia('(any-pointer: coarse)')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const ctx = canvas.getContext('2d')
@@ -73,8 +78,7 @@ function pause() {
 
 pauseButton.onclick = pause
 addEventListener('keydown', event => {
-  if (event.code !== 'KeyP' && event.key !== 'Escape') return
-  if (!event.repeat) pause()
+  if (pauseKey(event, embedded)) pause()
 })
 canvas.addEventListener('pointerdown', event => {
   if (game.mode !== 'paused') return

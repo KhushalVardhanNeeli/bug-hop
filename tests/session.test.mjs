@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createClock, isEmbed } from '../src/session.js'
+import { createClock, isEmbed, pauseKey } from '../src/session.js'
 import { run, advance, togglePause } from '../src/game.js'
 
 test('only the embed=1 parameter requests canvas-only mode', () => {
@@ -62,5 +62,14 @@ test('manual pause survives hide and show without moving or resetting the run', 
     g.mode = mode
     togglePause(g)
     assert.equal(g.mode, mode)
+  }
+})
+
+test('Escape belongs to the host in embed mode and P works in either view', () => {
+  for (const embedded of [true, false]) {
+    assert.equal(pauseKey({ key: 'Escape' }, embedded), !embedded)
+    assert.ok(pauseKey({ code: 'KeyP' }, embedded))
+    assert.equal(pauseKey({ code: 'KeyP', repeat: true }, embedded), false)
+    assert.equal(pauseKey({ key: 'Escape', repeat: true }, embedded), false)
   }
 })
