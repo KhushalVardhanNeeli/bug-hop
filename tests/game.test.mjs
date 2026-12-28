@@ -39,7 +39,9 @@ test('all four screens render BigInt scores at numeric coordinates', () => {
     fillRect(...args) { assert.ok(args.every(Number.isFinite)) }
   }
   for (const mode of ['title', 'playing', 'paused', 'over']) {
-    overlay(c, { ...run(), mode, best: 99n, elapsed: 1 })
+    for (const touch of [true, false]) {
+      overlay(c, { ...run(), mode, best: 99n, multiplier: 3, elapsed: 1 }, false, touch)
+    }
   }
 })
 
