@@ -1,6 +1,5 @@
 import { ink } from './art.js'
 
-// Each number encodes one five-pixel row of the lettering.
 const glyphs = {
   ',':[0,0,0,0,0,4,8],
   '+':[0,4,4,31,4,4,0],
@@ -28,11 +27,13 @@ function label(c, text, center, y, s, color, pad = 0) {
   let x = Math.round(center - (text.length*6-1)*s/2)
   c.fillStyle = color
   for (const letter of text) {
-    glyphs[letter]?.forEach((bits,j) => {
+    const rows = glyphs[letter]
+    if (rows) for (let j=0; j<7; j++) {
+      const bits = rows[j]
       for (let i=0; i<5; i++) {
         if (bits & (16 >> i)) c.fillRect(x+i*s-pad, y+j*s-pad, s+pad*2, s+pad*2)
       }
-    })
+    }
     x += 6*s
   }
 }

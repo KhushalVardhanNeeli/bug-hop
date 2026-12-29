@@ -28,7 +28,6 @@ export function move(p, input, dt) {
   p.duck = !p.y && (input.duck || input.swipe > 0)
   if (input.swipe > 0) input.swipe = Math.max(0, input.swipe - dt)
   if (airborne && !p.y) {
-    // Consume on contact, including the last tick of the buffer.
     if (input.buffer > 0) return launch(p, input)
     p.squash = .14
     action = 'land'
@@ -43,7 +42,6 @@ export function drawPlayer(c, p, time, idle = false, reduced = false) {
   c.translate(p.x, floor - Math.round(p.y))
   const stretch = reduced || p.duck ? 0 : Math.round(p.squash * 12)
   c.scale((12 + stretch) / 12, p.duck ? .45 : (14 - stretch) / 14)
-  // Two loose glass beads bob behind the lantern as it runs.
   for (let i = 0; i < 2; i++) {
     const x = -15 - i * 7
     const y = -8 + Math.round(Math.sin(time * (idle ? 4 : 20) - i) * (2 + i))
@@ -61,15 +59,22 @@ export function drawPlayer(c, p, time, idle = false, reduced = false) {
   c.restore()
 }
 
-export function halo(c, p, glow, night = 0) {
-  const x = p.x, y = floor - Math.round(p.y) - (p.duck ? 7 : 15)
-  const radius = Math.round(26 + 12 * glow + 9 * night)
-  const light = c.createRadialGradient(x, y, 5, x, y, radius)
+const lights = []
+function lightAt(c, radius) {
+  const light = c.createRadialGradient(0, 0, 5, 0, 0, radius)
   light.addColorStop(0, '#fff9ae')
   light.addColorStop(.48, '#ffbb5688')
   light.addColorStop(1, '#ffa33800')
+  return light
+}
+
+export function halo(c, p, glow, night = 0) {
+  const x = p.x, y = floor - Math.round(p.y) - (p.duck ? 7 : 15)
+  const radius = Math.round(26 + 12 * glow + 9 * night)
+  c.translate(x, y)
   c.globalAlpha = .22 + glow * .48 + night * .28
-  c.fillStyle = light
-  c.fillRect(x-radius, y-radius, radius*2, radius*2)
+  c.fillStyle = lights[radius] ??= lightAt(c, radius)
+  c.fillRect(-radius, -radius, radius*2, radius*2)
+  c.translate(-x, -y)
   c.globalAlpha = 1
 }

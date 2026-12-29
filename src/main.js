@@ -22,7 +22,7 @@ if (embedded) {
 }
 const touch = matchMedia('(any-pointer: coarse)')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-const ctx = canvas.getContext('2d')
+const ctx = canvas.getContext('2d', { alpha: false }) || canvas.getContext('2d')
 ctx.imageSmoothingEnabled = false
 export const game = run(undefined, loadRecord())
 bindControls(game)

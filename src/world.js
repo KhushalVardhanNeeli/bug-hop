@@ -14,11 +14,9 @@ function disc(c, color, x, y, radius) {
 
 function sky(c, g, colors) {
   const { night, orbit } = colors
-  const gradient = c.createLinearGradient(0, 0, 0, 176)
-  colors.sky.forEach((color,j) => gradient.addColorStop(j/2, color))
-  box(c, gradient, 0, 0, 480, floor)
+  c.drawImage(skyBand.canvas, 0, 0, 480, floor)
   c.globalAlpha = night
-  for (let s = 0; s < 90; s++) {
+  if (night) for (let s = 0; s < 90; s++) {
     const x = (s * 173) % 480, y = (s*s*17) % 139
     box(c, '#fffccc', x, y, 1, 1)
     if (Math.sin(s + g.time*3) > .94) {
@@ -36,7 +34,6 @@ function sky(c, g, colors) {
   c.globalAlpha = 1
 }
 
-// Cache seamless scenery strips once. Each scroll ratio divides the course wrap.
 let seed = 381
 function rand(n) {
   seed = seed * 16807 % 2147483647
@@ -120,35 +117,46 @@ function strip(paint) {
   return tile
 }
 
-let scenery
-function sceneryContext() {
+let scenery, skyBand
+function sceneryContext(width = 480) {
   const tile = document.createElement('canvas')
-  tile.width = 480
+  tile.width = width
   tile.height = floor
   return tile.getContext('2d')
 }
 
+const rates = [.025,.075,.15,.25,.5,1]
+function scroll(g,i,target) {
+  const x = Math.round((g.scroll * rates[i] + (i ? 0 : g.clouds)) % 600)
+  target.drawImage(layers[i],-x,0)
+  if (x > 120) target.drawImage(layers[i],600-x,0)
+}
+
+let colors, score
 export function world(c, g) {
-  const colors = palette(g.shown)
+  if (score !== g.shown) {
+    colors = palette(score = g.shown)
+    const band = skyBand ??= sceneryContext(1)
+    const gradient = band.createLinearGradient(0, 0, 0, 176)
+    colors.sky.forEach((color,j) => gradient.addColorStop(j/2, color))
+    box(band, gradient, 0, 0, 1, floor)
+  }
   sky(c, g, colors)
   layers ??= [clouds, peaks, c => woods(c,173,'#5374ae',19),
     c => woods(c,192,'#286783',30), c => woods(c,213,'#17405c',22), trail].map(strip)
-  // Tint only the silhouettes. Keep the sky gradient and hazard colors independent.
   scenery ??= sceneryContext()
-  scenery.clearRect(0, 0, 480, floor)
-  function scroll(tile,i,target) {
-    const x = Math.round((g.scroll * [.025,.075,.15,.25,.5,1][i] + (i ? 0 : g.clouds)) % 600)
-    target.drawImage(tile,-x,0)
-    target.drawImage(tile,600-x,0)
+  const target = colors.strength ? scenery : c
+  if (colors.strength) scenery.clearRect(0, 0, 480, floor)
+  for (let i = 0; i < 5; i++) scroll(g, i, target)
+  if (colors.strength) {
+    scenery.save()
+    scenery.globalCompositeOperation = 'source-atop'
+    scenery.globalAlpha = colors.strength
+    box(scenery, colors.tint, 0, 0, 480, floor)
+    scenery.restore()
+    c.drawImage(scenery.canvas, 0, 0)
   }
-  for (let i = 0; i < 5; i++) scroll(layers[i], i, scenery)
-  scenery.save()
-  scenery.globalCompositeOperation = 'source-atop'
-  scenery.globalAlpha = colors.strength
-  box(scenery, colors.tint, 0, 0, 480, floor)
-  scenery.restore()
-  c.drawImage(scenery.canvas, 0, 0)
-  scroll(layers[5], 5, c)
+  scroll(g, 5, c)
   if (g.mode !== 'title' && g.marker !== null) {
     const gap = g.marker - g.distance
     if (gap >= -110n && gap < 450n) {
@@ -158,7 +166,6 @@ export function world(c, g) {
   return colors.night
 }
 
-// A slender, translucent sign behind the play lane, with no collision box.
 function post(c, x) {
   const y = floor - 62
   const light = c.createRadialGradient(x, y, 2, x, y, 24)
@@ -175,7 +182,6 @@ function post(c, x) {
   c.globalAlpha = 1
 }
 
-// Zenith, middle sky, horizon, scenery tint, tint strength, darkness.
 const stops = [
   [0x4996ef, 0x96e4ff, 0xfff7bb, 0xffab76, 0, 0],
   [0x8056cd, 0xff9389, 0xffda86, 0xff805a, .24, .14],

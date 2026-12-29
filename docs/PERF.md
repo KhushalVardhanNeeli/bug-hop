@@ -51,3 +51,14 @@ WebKit 27.2 baseline also silent using the existing Playwright cache.
    player.js. Use opaque canvas in main.js, skip invisible stars and tint,
    replace glyph callbacks in ui.js. Target fewer rectangles, gradients
    and less callback time. Existing mountains, forest and trail already cached.
+
+   Keep. 88214 / 88215 rectangles, 49 / 48 gradients, 507.7 / 540.3 ms
+   over 181 frames. Both p95 16.8 ms, max 17.1 ms. 19964 B, title
+   647.5 / 636.9 ms. One instrumented load logged 374 ms while other
+   probes overlapped. No long tasks on either isolated title load.
+   Two earlier probe errors were duplicate wrapper names and a lost
+   first-frame signal in the harness. Both corrected before counting.
+
+3. Pool blocks including their pickups, popup and motes (game, obstacles,
+   particles). Compare unique identities over seeded play. Preserve random
+   draws even if effects are culled. Check trace, startup and callback cost.
