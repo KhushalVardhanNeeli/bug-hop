@@ -1,5 +1,5 @@
 import { overlay } from './ui.js'
-import { play, silence } from './audio.js'
+import { play, silence, closeAudio } from './audio.js'
 import { effects, particles } from './particles.js'
 import { loadRecord, save } from './storage.js'
 import { run, advance, togglePause } from './game.js'
@@ -86,6 +86,7 @@ canvas.addEventListener('pointerdown', event => {
   pause()
 }, { capture: true })
 
+addEventListener('pagehide', closeAudio)
 document.addEventListener('visibilitychange', syncVisibility)
 if (framed) {
   // A frame can leave the viewport while its parent tab stays visible.

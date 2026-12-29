@@ -3,14 +3,27 @@ import { loadMute, saveMute } from './storage.js'
 let context, master
 export let muted = loadMute()
 let paused = false
+const voices = new Set()
+
+export function closeAudio() {
+  master?.disconnect()
+  context?.close().catch(() => {})
+  master = context = undefined
+  voices.clear()
+}
 
 export function silence(value) {
   paused = value
-  if (master) master.gain.value = muted || paused ? 0 : 1
+  if (!master) return
+  master.gain.value = muted || paused ? 0 : 1
+  if (paused) {
+    for (const voice of voices) voice.stop()
+    context.suspend().catch(() => {})
+  } else if (!muted) context.resume().catch(() => {})
 }
 
 export function unlock() {
-  if (muted || !window.AudioContext) return
+  if (paused || muted || !window.AudioContext) return
   try {
     if (!context) {
       context = new AudioContext()
@@ -29,6 +42,7 @@ export function toggle() {
 }
 
 function sweep(from, to, duration, volume, type = 'square', delay = 0) {
+  if (voices.size >= 8) return
   const start = context.currentTime + delay
   const voice = context.createOscillator()
   const gain = context.createGain()
@@ -39,6 +53,12 @@ function sweep(from, to, duration, volume, type = 'square', delay = 0) {
   gain.gain.linearRampToValueAtTime(volume, start + .004)
   gain.gain.exponentialRampToValueAtTime(.0001, start + duration)
   voice.connect(gain).connect(master)
+  voices.add(voice)
+  voice.onended = () => {
+    voices.delete(voice)
+    voice.disconnect()
+    gain.disconnect()
+  }
   voice.start(start)
   voice.stop(start + duration)
 }

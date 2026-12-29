@@ -70,3 +70,13 @@ WebKit 27.2 baseline also silent using the existing Playwright cache.
 
 4. audio.js and main.js. Suspend on pause, close on teardown, cap voices
    and disconnect ended nodes. Measure context states and peak oscillators.
+
+   Keep. Two 24-note bursts produced 24 → 8 oscillators each. Pause /
+   resume / simulated pagehide went from running throughout to suspended /
+   running / closed. 20039 B, 648.9 / 649.7 ms.
+
+5. main.js, input.js, particles.js, world.js. Cancel callbacks on hide and
+   pause, release observers and handlers on teardown. Replace early style
+   polling with post-load observation. Shed distant trees and half the
+   drawn particles after sustained slow frames. Target zero paused frames
+   and fewer draws at 30 Hz. Keep existing 100 ms catch-up cap.
