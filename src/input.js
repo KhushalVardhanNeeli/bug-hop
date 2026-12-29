@@ -99,5 +99,13 @@ function bind(target, keys, game) {
 }
 export function bindControls(game) {
   bind(canvas, jump, game)
-  bind(document.querySelector('#duck'), duck, game)
+  const button = document.querySelector('#duck')
+  bind(button, duck, game)
+  return () => {
+    removeEventListener('keydown', key)
+    removeEventListener('keyup', key)
+    removeEventListener('blur', resetInput)
+    canvas.onpointermove = sound.onclick = null
+    for (const t of [canvas, button]) t.onpointerdown = t.onpointerup = t.onlostpointercapture = t.oncontextmenu = null
+  }
 }

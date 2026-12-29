@@ -133,7 +133,7 @@ function scroll(g,i,target) {
 }
 
 let colors, score
-export function world(c, g) {
+export function world(c, g, light) {
   if (score !== g.shown) {
     colors = palette(score = g.shown)
     const band = skyBand ??= sceneryContext(1)
@@ -147,7 +147,7 @@ export function world(c, g) {
   scenery ??= sceneryContext()
   const target = colors.strength ? scenery : c
   if (colors.strength) scenery.clearRect(0, 0, 480, floor)
-  for (let i = 0; i < 5; i++) scroll(g, i, target)
+  for (let i = 0; i < 5; i++) if (!light || i !== 2) scroll(g, i, target)
   if (colors.strength) {
     scenery.save()
     scenery.globalCompositeOperation = 'source-atop'

@@ -80,3 +80,11 @@ WebKit 27.2 baseline also silent using the existing Playwright cache.
    polling with post-load observation. Shed distant trees and half the
    drawn particles after sustained slow frames. Target zero paused frames
    and fewer draws at 30 Hz. Keep existing 100 ms catch-up cap.
+
+   Keep. Two simulated 34 ms runs, frame 70, old 12 scenery blits,
+   new 5 (also skips offscreen copies). Each pause 18 → 0 callbacks
+   in 300 ms. Six tests pass. 20347 B, 633.3 / 637.1 ms.
+
+6. input.js and main.js. Replace the 110 ms wait with immediate pointer
+   buffering. A prompt down-swipe from the ground claims that touch,
+   cancelling its jump. Check press, cancellation and duck on touch.

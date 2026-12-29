@@ -25,7 +25,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const ctx = canvas.getContext('2d', { alpha: false }) || canvas.getContext('2d')
 ctx.imageSmoothingEnabled = false
 export const game = run(undefined, loadRecord())
-bindControls(game)
+const unbind = bindControls(game)
 game.mode = 'title'
 
 function draw() {
@@ -34,9 +34,9 @@ function draw() {
     const force = 4 - game.elapsed * 20
     ctx.translate(Math.round(force*Math.sin(game.elapsed*155)), Math.round(force*Math.cos(game.elapsed*90)))
   }
-  const night = world(ctx, game)
+  const night = world(ctx, game, light)
   halo(ctx, game.player, game.glow, night)
-  particles(ctx)
+  particles(ctx, light)
   obstacles(ctx, game, night)
   drawPlayer(ctx, game.player, game.time, game.mode === 'title', reduced.matches)
   ctx.restore()
@@ -55,15 +55,21 @@ const clock = createClock(step => {
   if (game.events.includes('save')) save(game.best, game.bestDistance)
 })
 
-// For same-origin portfolios, CSS visibility can change without an intersection event.
-const hostStyle = window.frameElement && getComputedStyle(window.frameElement)
-let cssHidden = false
-let inView = true
+let pending, host, intersection, changes
+let inView = true, away = false, light = false
+let start, frames = 0
 function syncVisibility() {
-  const visible = !document.hidden && inView && !cssHidden
-  clock.setVisible(visible && game.mode !== 'paused')
-  silence(!visible || game.mode === 'paused')
+  const visible = !away && !document.hidden && inView && host?.visibility !== 'hidden'
+  const active = visible && game.mode !== 'paused'
+  clock.setVisible(active)
+  silence(!active)
   if (!visible) resetInput()
+  if (active && pending == null) pending = requestAnimationFrame(frame)
+  if (!active) {
+    cancelAnimationFrame(pending)
+    pending = start = undefined
+    frames = 0
+  }
 }
 
 function pause() {
@@ -77,35 +83,60 @@ function pause() {
 }
 
 pauseButton.onclick = pause
+const listeners = new AbortController()
+const { signal } = listeners
 addEventListener('keydown', event => {
   if (pauseKey(event, embedded)) pause()
-})
+}, { signal })
 canvas.addEventListener('pointerdown', event => {
   if (game.mode !== 'paused') return
   event.stopImmediatePropagation()
   pause()
-}, { capture: true })
+}, { capture: true, signal })
 
-addEventListener('pagehide', closeAudio)
-document.addEventListener('visibilitychange', syncVisibility)
-if (framed) {
-  // A frame can leave the viewport while its parent tab stays visible.
-  const observer = new IntersectionObserver(entries => {
-    const entry = entries.at(-1)
-    inView = entry.intersectionRatio >= .0001
-    syncVisibility()
-  }, { threshold: .0001 })
-  observer.observe(canvas)
+document.addEventListener('visibilitychange', syncVisibility, { signal })
+function observe() {
+  if (away || !framed) return
+  if (window.frameElement) {
+    host = getComputedStyle(frameElement)
+    changes = new MutationObserver(syncVisibility)
+    for (let e = frameElement; e; e = e.parentElement) changes.observe(e, { attributes: true })
+  }
+  if (window.IntersectionObserver) {
+    intersection = new IntersectionObserver(entries => {
+      inView = entries[entries.length-1].isIntersecting
+      syncVisibility()
+    })
+    intersection.observe(canvas)
+  }
+  syncVisibility()
 }
-syncVisibility()
+addEventListener('load', () => requestAnimationFrame(observe), { signal })
+addEventListener('pagehide', e => {
+  away = true
+  syncVisibility()
+  closeAudio()
+  if (e.persisted) return
+  intersection?.disconnect()
+  changes?.disconnect()
+  listeners.abort()
+  pauseButton.onclick = null
+  unbind()
+}, { signal })
+addEventListener('pageshow', () => {
+  away = false
+  syncVisibility()
+}, { signal })
 
 function frame(now) {
-  const hidden = hostStyle?.visibility === 'hidden'
-  if (hidden !== cssHidden) {
-    cssHidden = hidden
-    syncVisibility()
+  start ??= now
+  frames++
+  if (now - start >= 2000) {
+    light = frames < 90
+    start = now
+    frames = 0
   }
   if (clock.tick(now)) draw()
-  requestAnimationFrame(frame)
+  pending = requestAnimationFrame(frame)
 }
-requestAnimationFrame(frame)
+syncVisibility()

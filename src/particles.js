@@ -57,8 +57,9 @@ export function effects(g, dt, reduced = false) {
   }
 }
 
-export function particles(c) {
-  for (const m of motes) {
+export function particles(c, light) {
+  for (let i = 0; i < motes.length; i += light ? 2 : 1) {
+    const m = motes[i]
     c.fillStyle = m.color
     const size = Math.ceil(m.life*10)
     c.fillRect(Math.round(m.x), Math.round(m.y), size, size)
