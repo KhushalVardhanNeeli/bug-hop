@@ -43,7 +43,6 @@ WebKit 27.2 baseline also silent using the existing Playwright cache.
    in world.js and fixed clock/session helpers in game.js. Update main.js
    and test imports. Target fewer requests and faster full first frame.
 
-
    Keep. 14 → 12 requests, 20828 → 20061 B. Old 990.8 / 966.4 ms,
    new 633.7 / 652.2 / 646.8. Seven targeted tests pass.
 
@@ -104,3 +103,106 @@ WebKit 27.2 baseline also silent using the existing Playwright cache.
    Instrumented pre-load getComputedStyle calls in iframe 1 → 0 on both
    runs. No early-layout warning. Synthetic host alone logged quirks
    mode on both, corrected its missing doctype. 20631 B, 639.1 / 645.6 ms.
+
+## Browser coverage and fallbacks
+
+- HTML modulepreload is a hint. ES imports still load on their own.
+  The page uses no third-party resources. The inline SVG favicon is data.
+- Opaque 2D context falls back to standard 2D. Tile canvases use ordinary
+  HTMLCanvasElement, with smoothing disabled on the display.
+- CSS uses 100vh before 100dvh, standard padding when safe-area values
+  are zero, and default CSS fit before the resize callback. WebKit-specific
+  highlight and selection rules supplement standard touch-action and
+  user-select. Unsupported theme metadata has no effect on gameplay.
+- ResizeObserver falls back to window resize. IntersectionObserver adds
+  offscreen detection to visibilitychange. Same-origin frames also observe
+  ancestor attributes via MutationObserver. Cross-origin hosts cannot expose
+  computed styles. CSS visibility changes made solely through stylesheet
+  rules without a mutation or intersection event remain unverified.
+- Pointer Events with capture, keyboard input, abortable event listeners,
+  MutationObserver, requestAnimationFrame, matchMedia, BigInt and ES modules
+  are part of the target browser floor. No legacy polyfills. Missing Web
+  Audio leaves silent play. Storage failures keep the run in memory.
+- Use node --test on Node 24. The golden replay hashes every simulation
+  step and spawn, including the shared effects RNG. 30 of 30 tests passed.
+
+## After · 1af2e2f game code
+
+Same throttling, compression and seed. 12 requests and 20631 B, all
+local. End of first title callback 639.1 / 645.6 / 642.6 ms. Median
+1000.8 → 642.6 ms. These three title loads had no observed long tasks.
+A separate 20 s per-version CDP trace of play (devtools.timeline,v8)
+saw seven minor and one major GC before, four minor and zero major after.
+Longest GC 1.192 → 0.975 ms. FireAnimationFrame p95 0.508 → 0.477 ms,
+maximum 2.460 → 2.349 ms. This includes measurement callbacks.
+Pooling removes repeated entity construction after demand peaks.
+Exact score BigInts, strings, palette changes, Web Audio nodes and first-use
+caches still allocate. Literal zero allocation was not achieved.
+
+| Minute | CPU | median ms | p95 ms | >50 ms | heap |
+|---|---|---:|---:|---:|---:|
+| start | native | | | | 1842080 |
+| 1 | native | 16.7 | 16.9 | 0 | 2136436 |
+| 2 | 4× | 16.7 | 16.9 | 0 | 2127660 |
+| 3 | native | 16.7 | 17.7 | 2 | 2140252 |
+| 4 | native | 17.5 | 18.2 | 0 | 2135772 |
+| 5 | native | 17.6 | 18.3 | 0 | 2152108 |
+
+No reported long tasks during these windows. First two 60 s windows peaked
+at 17.7 ms. During minute three an overlapping empty browser loop stalled
+for 918.4 ms and the game for 904.9 ms. Later minutes are heap samples,
+not isolated timing comparisons. Warm minute one to five grew 15672 B
+versus 16976 B before. Cold to five grew 310028 B versus 254120 B.
+The sampler retains timestamps, and V8 warms code and caches. These are
+whole-page numbers. Zero cold heap growth is unverified.
+
+### Iframe lifetime
+
+With locator clicks and the mouse parked over a removed frame, Chrome
+intermittently held another document after forced collections on both
+versions. One new five-cycle sample ended at 3216592 B, another at
+2250524 B with just the host. Heap snapshots found a retaining path
+through Blink LocalFrame and EventHandler. Repeated with direct mouse
+events, moving the pointer back over the host and clearing the CDP console.
+17 opens and removals per build with sound, one document, seven nodes,
+zero JS listeners after each. Old cycles 11–16 held 1042372 B, new
+1051192 B, delta zero over five more closes. The first five after one
+warmup grew 16372 B old and 16260 B new. No accumulating detached frames.
+
+### Compatibility checks
+
+Chrome 159, Firefox 159 and WebKit 27.2, each with reduced motion on
+and off at 390×844, 844×390, 768×1024, 1024×768, 1440×900, 900×1440,
+768×432, 1440×2560 and 390×220. All 54 standalone plus iframe pairs
+passed with blocked storage, title paint, touch focus, pause, keyboard
+ownership, parent scroll, letterboxing, CSS hide/restore, synthetic
+visibilitychange and removal. No console errors or external requests.
+Firefox emitted two early layout warnings at 1440×900 and 768×432
+while Playwright waited for canvas visibility before the frame load.
+A separate 20 opens per version per ordering (visibility-first vs
+load-first) had no warnings in any group. Attribution remains uncertain.
+Physical Android, iOS, Safari, branded Edge and previous majors unverified.
+
+A targeted Firefox repeat waiting for frame load before locating the
+canvas at both affected sizes and motion settings was silent. No claim
+that unrelated hosts cannot force an early layout. Fixed-seed Chrome
+title comparison at t=0 differed by at most one 8-bit level across
+20272 channels from sky rasterization. No composition or copy changes.
+
+### Timing repeat and limits
+
+A later sequential control with no game measured 18.0 ms median, 18.5 ms
+p95 and 106 ms maximum over 3600 intervals. The next isolated 60 s game
+windows measured 17.6 / 18.3 / 19.1 ms native and 17.8 / 18.2 / 18.9 ms
+at 4× (median / p95 / max). No long tasks during either minute. The
+desktop 16.7 ms p95 target was missed even on the empty page. The 4×
+20 ms target passed both times. The 0.1 ms difference between initial
+4× samples falls within the variation of the empty and game probes.
+
+This repeat's cold title was 1110 ms with a 498 ms task. Follow-up
+alternating old/new loads measured 971.2 / 1352.1 / 997.9 ms old and
+979.2 / 637.8 / 666.6 ms new. Longest tasks during these loads were
+403 ms old and 381 ms new, with another 53 ms new. Median improved
+in each batch. Single-load latency and collector timing are not bounded.
+All seven changes improved their targeted measures and were retained.
+No implementation was reverted. The observed misses above remain open.
