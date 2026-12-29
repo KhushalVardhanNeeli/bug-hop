@@ -1,0 +1,45 @@
+# Phase 5 measurements
+
+## Before edits · 819a4b4
+
+Windows, headless Chrome 159.0.8154.113 via Python Playwright, local subpath,
+1440 × 900, gzip level 6, fresh contexts. No external game requests.
+Navigation plus Resource Timing transferSize totals **20,828 B in 14 requests**
+(includes Chrome's 300 B per response allowance). CDP 4× slowdown,
+150 ms latency, 200,000 B/s down, 95,000 up. End of first title rAF
+from navigation 1000.8 / 1033.9 / 998.6 ms. Earlier canvas restore probes
+(993.7 / 972.3 / 1021.5 / 986.8) exclude the overlay and are not used.
+
+Seed 123, Space to start, hold and buffer around 0.39 s before hazards.
+After 1.5 s warmup, consecutive one-minute samples of rAF timestamps,
+nearest-rank percentiles. PerformanceObserver longtask threshold 50 ms.
+CDP forced collection only at sample boundaries. Used JS heap in bytes.
+
+| Minute | CPU | median ms | p95 ms | >50 ms | heap |
+|---|---|---:|---:|---:|---:|
+| start | native | | | | 1821192 |
+| 1 | native | 16.7 | 16.9 | 0 | 2058336 |
+| 2 | 4× | 16.7 | 16.8 | 0 | 2066340 |
+| 3 | native | 16.7 | 16.9 | 0 | 2068968 |
+| 4 | native | 16.7 | 16.9 | 0 | 2082384 |
+| 5 | native | 16.7 | 16.9 | 0 | 2075312 |
+
+No observed long tasks during play. Exact longest below threshold unverified.
+Five iframe opens with sound and removals after one warmup, post-GC
+2,000,504 → 2,052,976 B. One host document, six nodes, 26 listeners throughout.
+A separate instrumented 4× probe counted 119889 / 119805 fillRects and
+362 / 362 gradients over 181 frames each (650.5 / 674.1 ms in callbacks).
+That instrumentation also produced startup long tasks of 54 / 56 ms.
+
+Standalone and iframe console at 390 × 844, blocked storage, touch enabled:
+Chrome 159 and Firefox 159 silent. Firefox early-layout warning did not
+reproduce in Playwright. Native phones and previous major versions unverified.
+
+WebKit 27.2 baseline also silent using the existing Playwright cache.
+
+## Experiment log
+
+1. Flatten discovery in index.html and reduce transfer by placing palette
+   in world.js and fixed clock/session helpers in game.js. Update main.js
+   and test imports. Target fewer requests and faster full first frame.
+
