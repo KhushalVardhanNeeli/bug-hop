@@ -84,7 +84,7 @@ export const touchHint = 'Tap to jump, swipe down to duck'
 
 export function overlay(c, g, reduced = false, touch = false) {
   if (g.mode === 'title') {
-    logo(c,'LANTERN LEAP',52,5)
+    logo(c,'BUG HOP',52,5)
     for (const [x,y] of [[41,56],[65,35],[409,102],[430,96],[336,29]]) {
       const r = reduced ? 3 : 3 + Math.round(Math.sin(g.time*4+x)*2)
       c.fillStyle = '#fffad4'

@@ -29,8 +29,9 @@ test('game entry and imports stay inside a project subdirectory', () => {
 })
 
 test('page metadata and favicon are self-contained', () => {
-  assert.match(html, /<title>Lantern Leap<\/title>/)
-  assert.ok(html.includes('property="og:title" content="Lantern Leap"'))
+  assert.match(html, /<title>Bug Hop<\/title>/)
+  assert.ok(html.includes('property="og:title" content="Bug Hop"'))
+  assert.match(html, /<canvas[^>]+aria-label="Bug Hop\./)
   for (const field of ['description', 'viewport', 'theme-color', 'og:title', 'og:description']) {
     assert.ok(html.includes('"' + field + '" content="'), field)
   }
