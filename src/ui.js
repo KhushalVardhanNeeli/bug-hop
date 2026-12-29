@@ -1,6 +1,5 @@
 import { ink } from './art.js'
 
-// Each number encodes one five-pixel row of the lettering.
 const glyphs = {
   ',':[0,0,0,0,0,4,8],
   '+':[0,4,4,31,4,4,0],
@@ -28,11 +27,13 @@ function label(c, text, center, y, s, color, pad = 0) {
   let x = Math.round(center - (text.length*6-1)*s/2)
   c.fillStyle = color
   for (const letter of text) {
-    glyphs[letter]?.forEach((bits,j) => {
+    const rows = glyphs[letter]
+    if (rows) for (let j=0; j<7; j++) {
+      const bits = rows[j]
       for (let i=0; i<5; i++) {
         if (bits & (16 >> i)) c.fillRect(x+i*s-pad, y+j*s-pad, s+pad*2, s+pad*2)
       }
-    })
+    }
     x += 6*s
   }
 }
@@ -73,18 +74,17 @@ function digits(n) {
   return value.length > 14 ? value[0] + 'E' + (value.length - 1) : value.padStart(5,'0')
 }
 
-function record(c, name, x, n, y, color) {
-  const value = digits(n)
+function stat(c, name, x, value, y, color, scale) {
   const size = value.length > 9 ? 1 : 2
-  label(c,name,x,y,1,'#d4dfff')
-  label(c,value,x,y+12,size,color)
+  label(c,name,x,y,scale,'#d4dfff')
+  label(c,value,x,y+5+7*scale,size,color)
 }
 
 export const touchHint = 'Tap to jump, swipe down to duck'
 
 export function overlay(c, g, reduced = false, touch = false) {
   if (g.mode === 'title') {
-    logo(c,'LANTERN LEAP',52,5)
+    logo(c,'BUG HOP',52,5)
     for (const [x,y] of [[41,56],[65,35],[409,102],[430,96],[336,29]]) {
       const r = reduced ? 3 : 3 + Math.round(Math.sin(g.time*4+x)*2)
       c.fillStyle = '#fffad4'
@@ -98,11 +98,17 @@ export function overlay(c, g, reduced = false, touch = false) {
     }
     if (g.best) label(c,'BEST '+digits(g.best),240,243,1,'#ffe585')
   } else if (g.mode === 'over') {
-    logo(c,'GAME OVER',36,5)
-    panel(c,107,94,266,42,ink)
-    record(c,'SCORE',174,g.score,102,'white')
-    record(c,'BEST',306,g.best,102,'#ffe55d')
-    prompt(c,touch ? 'TAP TO RETRY' : 'PRESS TO RETRY',148,reduced ? 0 : g.elapsed,touch)
+    const scale = touch ? 2 : 1
+    const [left, top, width, height] = touch ? [70,71,340,92] : [107,82,266,76]
+    const a = 240 - Math.round(width / 4), b = 480 - a
+    const row = top + 8, counts = row + 28 + scale * 7
+    logo(c,'GAME OVER',touch ? 21 : 29,5)
+    panel(c,left,top,width,height,ink)
+    stat(c,'SCORE',a,digits(g.score),row,'white',scale)
+    stat(c,'BEST',b,digits(g.best),row,'#ffe55d',scale)
+    stat(c,'FIREFLIES',a,String(g.fireflies),counts,'#caff52',scale)
+    stat(c,'NEAR MISSES',b,String(g.nearMisses),counts,'#ffbc79',scale)
+    prompt(c,touch ? 'TAP TO RETRY' : 'PRESS TO RETRY',168,reduced ? 0 : g.elapsed,touch)
   } else {
     panel(c,226,8,28,27,ink)
     c.fillStyle = '#fffce2'
@@ -115,17 +121,28 @@ export function overlay(c, g, reduced = false, touch = false) {
       c.fillRect(234,15,4,13)
       c.fillRect(242,15,4,13)
     }
-    panel(c,8,8,124,19,ink)
-    label(c,'BEST '+digits(g.best),70,14,1,'#ffe55d')
+    const best = 'BEST '+digits(g.best)
+    const large = touch && best.length <= 11
+    panel(c,8,8,large ? 144 : 124,large ? 27 : 19,ink)
+    label(c,best,large ? 80 : 70,large ? 15 : 14,large ? 2 : 1,'#ffe55d')
     panel(c,348,8,124,27,ink)
     const number = digits(g.shown)
     label(c,number,410,15,number.length>9 ? 1 : 2,g.flash && !reduced ? '#ffcf46' : 'white')
+    if (g.multiplier > 1) {
+      const color = g.multiplier === 3 ? '#ffac52' : '#ffe585'
+      if (touch) panel(c,307,10,36,23,ink)
+      else panel(c,315,13,28,17,ink)
+      label(c,'X' + g.multiplier,touch ? 325 : 329,touch ? 15 : 18,touch ? 2 : 1,color)
+    }
     if (g.popup) {
       const y = Math.round(159 - g.popup.height + (reduced ? 0 : 34 * (g.popup.life - .55)))
       const text = '+' + g.popup.points
       label(c, text, g.player.x, y, 2, ink, 1)
       label(c, text, g.player.x, y, 2, '#caff52')
     }
-    if (g.flash && !reduced) label(c,'NICE',410,41,1,ink)
+    if (g.flash && !reduced) {
+      label(c,'NICE',410,41,touch ? 2 : 1,ink,1)
+      label(c,'NICE',410,41,touch ? 2 : 1,'#fffce2')
+    }
   }
 }

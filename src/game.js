@@ -1,8 +1,10 @@
 import { runner, move } from './player.js'
 import { spawn, hit, bonusFor } from './obstacles.js'
 
-export function run(previous) {
-  return { events: [], clouds: 0, time: 0, player: runner(previous), mode: 'playing', blocks: [], intro: 5, delay: 1.7, speed: 160,
+export function run(previous, { best = 0n, bestDistance = null } = {}) {
+  return { events: [], clouds: 0, time: 0, player: runner(previous), mode: 'playing', blocks: [], free: [], reward: {}, intro: 5, delay: 1.7, speed: 160,
+    best, bestDistance, marker: bestDistance, passed: false, distance: 0n,
+    multiplier: 1, streakLeft: 0, glow: 0, fireflies: 0, nearMisses: 0,
     untilFirefly: 2, popup: null, score: 0n, shown: 0n, fraction: 0, flash: 0, scroll: 0 }
 }
 
@@ -13,6 +15,36 @@ function award(g, points) {
     g.flash = .36
     g.events.push('milestone')
   }
+}
+
+function reward(g, bonus) {
+  const pickup = bonus === 'firefly'
+  if (pickup) g.fireflies++
+  else g.nearMisses++
+  g.multiplier = g.streakLeft > 0 ? Math.min(3, g.multiplier + 1) : 1
+  g.streakLeft = 3.5
+  const points = (pickup ? 10n : 5n) * BigInt(g.multiplier)
+  award(g, points)
+  g.events.push(bonus)
+  g.popup = g.reward
+  g.popup.points = points
+  g.popup.height = g.player.y
+  g.popup.life = .55
+}
+
+function cool(g, dt) {
+  g.streakLeft = Math.max(0, g.streakLeft - dt)
+  if (g.streakLeft < 1e-9) {
+    g.streakLeft = 0
+    g.multiplier = 1
+  }
+  const target = (g.multiplier - 1) / 2
+  const step = dt * (target > g.glow ? 4 : 1.5)
+  g.glow += Math.max(-step, Math.min(step, target - g.glow))
+}
+
+export function pixels(g) {
+  return g.distance + BigInt(Math.floor(g.fraction))
 }
 
 export function togglePause(g) {
@@ -35,11 +67,12 @@ export function advance(g, input, dt) {
   }
   if (g.mode === 'over') {
     g.elapsed += dt
-    if (g.elapsed >= .32 && input.buffer > 0) Object.assign(g, run(g.player.skin.id))
+    if (g.elapsed >= .32 && input.buffer > 0) Object.assign(g, run(g.player.skin.id, g))
     input.buffer = 0
     return
   }
 
+  cool(g, dt)
   g.time = (g.time + dt) % (2000 * Math.PI)
   if (g.intro > 0) g.intro = Math.max(0, g.intro - dt)
   else g.speed += (300 - g.speed) * dt / 48
@@ -48,6 +81,7 @@ export function advance(g, input, dt) {
   g.fraction += distance
   g.flash = Math.max(0, g.flash - dt)
   if (g.fraction >= 10) {
+    g.distance += 10n
     g.fraction -= 10
     award(g, 1n)
   }
@@ -63,16 +97,55 @@ export function advance(g, input, dt) {
       g.shown = g.score
       g.mode = 'over'
       g.elapsed = 0
+      if (g.score > g.best) {
+        g.best = g.score
+        g.bestDistance = pixels(g)
+        g.events.push('save')
+      }
       g.events.push('death')
       break
     }
     const bonus = bonusFor(g.player, b)
-    if (bonus) {
-      const points = bonus === 'firefly' ? 10n : 5n
-      award(g, points)
-      g.events.push(bonus)
-      g.popup = { points, height: g.player.y, life: .55 }
+    if (bonus) reward(g, bonus)
+  }
+  if (!g.passed && g.marker !== null && g.mode === 'playing' && pixels(g) > g.marker) {
+    g.passed = true
+    g.events.push('post')
+  }
+  if (g.blocks[0]?.x < -20) g.free.push(g.blocks.shift())
+}
+
+export function isEmbed(search) {
+  return new URLSearchParams(search).get('embed') === '1'
+}
+
+export function pauseKey(event, embedded) {
+  return !event.repeat && (event.code === 'KeyP' || (!embedded && event.key === 'Escape'))
+}
+
+// Start a fresh timing interval whenever the page or the frame becomes visible.
+export function createClock(update) {
+  const step = 1 / 120
+  let last
+  let pending = 0
+  let visible = true
+
+  return {
+    setVisible(value) {
+      visible = value
+      if (!visible) last = undefined
+    },
+    tick(now) {
+      if (!visible) return false
+      const elapsed = (now - (last ?? now)) / 1000
+      last = now
+      // Some browsers suspend iframe callbacks before reporting visibility.
+      if (elapsed < .25) pending += Math.min(.1, elapsed)
+      while (pending >= step) {
+        update(step)
+        pending -= step
+      }
+      return true
     }
   }
-  if (g.blocks[0]?.x < -20) g.blocks.shift()
 }

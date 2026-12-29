@@ -1,4 +1,4 @@
-# Lantern Leap originality and release review
+# Bug Hop originality and release review
 
 Reviewed again on 27 December 2026. This is a good-faith source and visual review. It cannot establish legal clearance or rule out similarities to works outside the repository. It provides no legal advice.
 
@@ -22,9 +22,7 @@ Reviewed both lava blocks and the winged hazard in `src/art.js` and `src/obstacl
 
 ## Name
 
-The name "Sky Hop" was found in use by other games (Sky Hop Saga, Sky Hopper: Endless Hop, Sky Hoppers, SKYHOP), so the game is renamed **Lantern Leap** at the owner's request. The list of earlier titles comes from the owner.
-
-The new name is also in use. A search found both [a browser game](https://thebestgamestudio.itch.io/lantern-leap) and [a downloadable game](https://feelthefluff.itch.io/lantern-leap) with this title. This review does not establish exclusive rights or trademark availability. Before commercial use, check the [USPTO trademark database](https://www.uspto.gov/trademarks/search) and relevant app stores for similar titles.
+The [Bug Hop name check](DECISIONS.md#bug-hop-name-check) found an existing puzzle game with the same title. This review does not establish exclusive rights or trademark availability. Before commercial use, check the [USPTO trademark database](https://www.uspto.gov/trademarks/search) and relevant app stores for similar titles.
 
 ## Sound
 

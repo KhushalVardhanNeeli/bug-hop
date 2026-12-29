@@ -1,19 +1,36 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lantern Leap</title>
-<meta name="description" content="Guide a glowing lantern through a mountain forest in Lantern Leap. Collect fireflies and dodge lava blocks in this pixel-art endless runner.">
-<meta property="og:title" content="Lantern Leap">
-<meta property="og:description" content="How far can you run in Lantern Leap? Catch fireflies and earn close-pass bonuses as day turns to night.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101328">
+<title>Bug Hop</title>
+<meta name="description" content="Guide a glowing lantern through a mountain forest in Bug Hop. Collect fireflies and dodge lava blocks in this pixel-art endless runner.">
+<meta property="og:title" content="Bug Hop">
+<meta property="og:description" content="How far can you run in Bug Hop? Catch fireflies and earn close-pass bonuses as day turns to night.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23231e43'/%3E%3Cpath fill='%2324d5c6' d='M5 2h6v3H9V3H7v2H5zM4 5h8v1h1v6h1v2H2v-2h1V6h1z'/%3E%3Cpath fill='%23231e43' d='M4 7h8v4H4z'/%3E%3Cpath fill='%23fffefd' d='M5 8h2v2H5zM9 8h2v2H9zM6 5h4v1H6z'/%3E%3C/svg%3E">
+<link rel="modulepreload" href="./src/art.js">
+<link rel="modulepreload" href="./src/audio.js">
+<link rel="modulepreload" href="./src/game.js">
+<link rel="modulepreload" href="./src/input.js">
+<link rel="modulepreload" href="./src/main.js">
+<link rel="modulepreload" href="./src/obstacles.js">
+<link rel="modulepreload" href="./src/particles.js">
+<link rel="modulepreload" href="./src/player.js">
+<link rel="modulepreload" href="./src/storage.js">
+<link rel="modulepreload" href="./src/ui.js">
+<link rel="modulepreload" href="./src/world.js">
 <style>
   * { box-sizing:border-box }
-  body { margin:0; background:#101328; min-height:100dvh; display:grid; place-items:center;
+  html { --height:100vh; overscroll-behavior:none }
+  @supports(height:100dvh) { html { --height:100dvh } }
+  body { margin:0; background:#101328; height:var(--height);
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    grid-template-columns:100%; grid-template-rows:100%; overflow:hidden;
+    -webkit-tap-highlight-color:transparent; -webkit-user-select:none; touch-action:none; display:grid; place-items:center;
     color:#d0d7f7; font:bold clamp(11px,1.25vw,16px) monospace; user-select:none }
-  body.running { overflow:hidden; overscroll-behavior:none; touch-action:none }
-  main { width:min(96vw, calc((100dvh - 80px)*16/9),1440px) }
-  .stage { position:relative; touch-action:none }
+  .embed body {padding:0}
+  main { width:min(96vw,100%,calc((var(--height) - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9),1440px) }
+  .stage { width:var(--fit,100%); margin:auto; position:relative; touch-action:none }
   #pause {
     position:absolute; left:50%; top:8%; translate:-50% -50%;
     width:clamp(44px,7%,70px); min-width:0; aspect-ratio:1;
@@ -31,6 +48,7 @@
   #sound { margin-left:auto }
   .touch { display:none }
   @media (pointer:coarse), (max-width:700px) {
+    main {width:min(100%,calc((var(--height) - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9))}
     .desktop {display:none}
     .touch {display:block}
     footer {gap:1em}
@@ -44,15 +62,15 @@
   }
   @media (max-height:180px), (max-width:180px) {
     .framed footer { display:none }
-    .framed:not(.embed) main { width:min(96vw, 166dvh) }
+    .framed:not(.embed) main { width:min(96vw, calc(var(--height)*1.66)) }
   }
-  .embed main { width:min(100vw, calc(100dvh * 16 / 9)) }
+  .embed main { width:min(100vw, calc(var(--height) * 16 / 9)) }
   .embed canvas { outline:none; box-shadow:none }
   .embed footer { display:none }
 </style>
 <main>
   <div class="stage">
-    <canvas tabindex="0" width="480" height="270" aria-label="Lantern Leap. Tap or press Space to start and jump. Hold to jump higher. Swipe down to duck. P or Escape to pause."></canvas>
+    <canvas tabindex="0" width="480" height="270" aria-label="Bug Hop. Tap or press Space to start and jump. Hold to jump higher. Swipe down to duck. P or Escape to pause."></canvas>
     <button id="pause" aria-label="Pause" aria-keyshortcuts="P Escape" hidden></button>
   </div>
   <footer>

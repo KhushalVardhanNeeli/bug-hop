@@ -1,6 +1,5 @@
 export const ink = '#231e43'
 
-// Half of a hanging lantern, including the loop at its crown.
 const handles = [
   ['....XX', '...XLL', '...XLX'],
   ['...XXX', '..XLLL', '...X.X'],
@@ -8,7 +7,6 @@ const handles = [
   ['....XX', '...XLW', '....XL']
 ]
 
-// Glazed shell, shadow, luminous glass.
 const glazes = [
   ['#24d5c6', '#087c94', '#a2fff0'],
   ['#b390ff', '#7145c5', '#ffe0ff'],
@@ -50,13 +48,24 @@ export function look(previous) {
   return lantern(id)
 }
 
-export function sprite(c, rows, palette, x, y, size = 2) {
+export function sprite(c, rows, palette, x, y) {
+  if (!rows.image) {
+    const tile = document.createElement('canvas')
+    tile.width = rows[0].length * 2
+    tile.height = rows.length * 2
+    paint(tile.getContext('2d'), rows, palette)
+    rows.image = tile
+  }
+  c.drawImage(rows.image, x, y)
+}
+
+function paint(c, rows, palette) {
   rows.forEach((row, j) => {
     for (let i = 0; i < row.length; i++) {
       const color = palette[row[i]]
       if (!color) continue
       c.fillStyle = color
-      c.fillRect(x + i * size, y + j * size, size, size)
+      c.fillRect(i*2, j*2, 2, 2)
     }
   })
 }
@@ -72,10 +81,19 @@ export const hazards = [
 const wings = ['.WW...WW.', '..WW.WW..', '...XXX...', '..XGLGX..', '...XGX...', '....X....']
 const glow = { W: '#eaffff', X: ink, G: '#caff52', L: '#ffffd1' }
 
-export function firefly(c, x, y, time) {
+export function firefly(c, x, y, time, night = 0) {
   y += Math.round(2 * Math.sin(time * 5))
-  c.fillStyle = '#caff5238'
+  c.globalAlpha = .22 + night * .17
+  c.fillStyle = '#caff52'
   c.fillRect(x-12, y-8, 24, 16)
   c.fillRect(x-8, y-12, 16, 24)
+  c.globalAlpha = night * .9
+  c.fillStyle = '#ffffd1'
+  for (const dx of [-13, 13]) {
+    const dy = Math.round(Math.sin(time * 5 + dx) * 3) - 3
+    c.fillRect(x + dx - 2, y + dy, 5, 1)
+    c.fillRect(x + dx, y + dy - 2, 1, 5)
+  }
+  c.globalAlpha = 1
   sprite(c, wings, glow, x-9, y-7)
 }

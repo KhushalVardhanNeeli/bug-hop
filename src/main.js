@@ -1,26 +1,31 @@
 import { overlay } from './ui.js'
-import { play, silence } from './audio.js'
+import { play, silence, closeAudio } from './audio.js'
 import { effects, particles } from './particles.js'
-import { best, save } from './storage.js'
+import { loadRecord, save } from './storage.js'
 import { run, advance, togglePause } from './game.js'
-import { drawPlayer } from './player.js'
+import { drawPlayer, halo } from './player.js'
 import { obstacles } from './obstacles.js'
-import { input, resetInput } from './input.js'
+import { input, resetInput, bindControls } from './input.js'
 import { world } from './world.js'
-import { createClock, isEmbed } from './session.js'
+import { createClock, isEmbed, pauseKey } from './game.js'
 
+const embedded = isEmbed(location.search)
 const framed = window.self !== window.top
 document.documentElement.classList.toggle('framed', framed)
-document.documentElement.classList.toggle('embed', isEmbed(location.search))
+document.documentElement.classList.toggle('embed', embedded)
 
 export const canvas = document.querySelector('canvas')
 const pauseButton = document.querySelector('#pause')
+if (embedded) {
+  pauseButton.setAttribute('aria-keyshortcuts', 'P')
+  canvas.setAttribute('aria-label', canvas.getAttribute('aria-label').replace('P or Escape', 'P'))
+}
 const touch = matchMedia('(any-pointer: coarse)')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-const ctx = canvas.getContext('2d')
+const ctx = canvas.getContext('2d', { alpha: false }) || canvas.getContext('2d')
 ctx.imageSmoothingEnabled = false
-export const game = run()
-game.best = best()
+export const game = run(undefined, loadRecord())
+const unbind = bindControls(game)
 game.mode = 'title'
 
 function draw() {
@@ -29,38 +34,46 @@ function draw() {
     const force = 4 - game.elapsed * 20
     ctx.translate(Math.round(force*Math.sin(game.elapsed*155)), Math.round(force*Math.cos(game.elapsed*90)))
   }
-  world(ctx, game)
-  particles(ctx)
-  obstacles(ctx, game)
-  drawPlayer(ctx, game.player, game.time, game.mode === 'title')
+  const night = world(ctx, game, light)
+  halo(ctx, game.player, game.glow, night)
+  particles(ctx, light)
+  obstacles(ctx, game, night)
+  drawPlayer(ctx, game.player, game.time, game.mode === 'title', reduced.matches)
   ctx.restore()
   overlay(ctx, game, reduced.matches, touch.matches)
 }
 
 const clock = createClock(step => {
   const playing = game.mode === 'playing'
+  if (input.cancelLaunch) {
+    game.player.y = game.player.vy = game.player.squash = 0
+    input.cancelLaunch = false
+  }
   advance(game, input, step)
   if (playing !== (game.mode === 'playing')) {
     pauseButton.hidden = game.mode !== 'playing'
     document.body.classList.toggle('running', !pauseButton.hidden)
   }
   effects(game, step, reduced.matches)
-  game.events.forEach(play)
-  if (playing && game.mode === 'over' && game.score > game.best) {
-    game.best = game.score
-    save(game.best)
-  }
+  for (const event of game.events) play(event, game.multiplier)
+  if (game.events.includes('save')) save(game.best, game.bestDistance)
 })
 
-// For same-origin portfolios, CSS visibility can change without an intersection event.
-const hostStyle = window.frameElement && getComputedStyle(window.frameElement)
-let cssHidden = false
-let inView = true
+let resize, pending, host, intersection, changes
+let inView = true, away = false, light = false
+let start, frames = 0
 function syncVisibility() {
-  const visible = !document.hidden && inView && !cssHidden
-  clock.setVisible(visible && game.mode !== 'paused')
-  silence(!visible || game.mode === 'paused')
+  const visible = !away && !document.hidden && inView && host?.visibility !== 'hidden'
+  const active = visible && game.mode !== 'paused'
+  clock.setVisible(active)
+  silence(!active)
   if (!visible) resetInput()
+  if (active && pending == null) pending = requestAnimationFrame(frame)
+  if (!active) {
+    cancelAnimationFrame(pending)
+    pending = start = undefined
+    frames = 0
+  }
 }
 
 function pause() {
@@ -74,35 +87,72 @@ function pause() {
 }
 
 pauseButton.onclick = pause
+const listeners = new AbortController()
+const { signal } = listeners
 addEventListener('keydown', event => {
-  if (event.code !== 'KeyP' && event.key !== 'Escape') return
-  if (!event.repeat) pause()
-})
+  if (pauseKey(event, embedded)) pause()
+}, { signal })
 canvas.addEventListener('pointerdown', event => {
   if (game.mode !== 'paused') return
   event.stopImmediatePropagation()
   pause()
-}, { capture: true })
+}, { capture: true, signal })
 
-document.addEventListener('visibilitychange', syncVisibility)
-if (framed) {
-  // A frame can leave the viewport while its parent tab stays visible.
-  const observer = new IntersectionObserver(entries => {
-    const entry = entries.at(-1)
-    inView = entry.intersectionRatio >= .0001
-    syncVisibility()
-  }, { threshold: .0001 })
-  observer.observe(canvas)
+document.addEventListener('visibilitychange', syncVisibility, { signal })
+function fit(width) {
+  const pixels = Math.floor(width / 480) * 480
+  canvas.parentElement.style.setProperty('--fit', !embedded && pixels >= width*.96 ? pixels+'px' : '100%')
 }
-syncVisibility()
+function observe() {
+  if (away) return
+  const main = document.querySelector('main')
+  fit(main.getBoundingClientRect().width)
+  if (window.ResizeObserver) {
+    resize = new ResizeObserver(entries => fit(entries[0].contentRect.width))
+    resize.observe(main)
+  } else addEventListener('resize', () => fit(main.getBoundingClientRect().width), { signal })
+  if (!framed) return
+  if (window.frameElement) {
+    host = getComputedStyle(frameElement)
+    changes = new MutationObserver(syncVisibility)
+    for (let e = frameElement; e; e = e.parentElement) changes.observe(e, { attributes: true })
+  }
+  if (window.IntersectionObserver) {
+    intersection = new IntersectionObserver(entries => {
+      inView = entries[entries.length-1].isIntersecting
+      syncVisibility()
+    })
+    intersection.observe(canvas)
+  }
+  syncVisibility()
+}
+addEventListener('load', () => requestAnimationFrame(observe), { signal })
+addEventListener('pagehide', e => {
+  away = true
+  syncVisibility()
+  closeAudio()
+  if (e.persisted) return
+  resize?.disconnect()
+  intersection?.disconnect()
+  changes?.disconnect()
+  listeners.abort()
+  pauseButton.onclick = null
+  unbind()
+}, { signal })
+addEventListener('pageshow', () => {
+  away = false
+  syncVisibility()
+}, { signal })
 
 function frame(now) {
-  const hidden = hostStyle?.visibility === 'hidden'
-  if (hidden !== cssHidden) {
-    cssHidden = hidden
-    syncVisibility()
+  start ??= now
+  frames++
+  if (now - start >= 2000) {
+    light = frames < 90
+    start = now
+    frames = 0
   }
   if (clock.tick(now)) draw()
-  requestAnimationFrame(frame)
+  pending = requestAnimationFrame(frame)
 }
-requestAnimationFrame(frame)
+syncVisibility()

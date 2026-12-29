@@ -1,16 +1,4 @@
 export const floor = 214
-const cycle = [
-  ['#4996ef','#96e4ff','#fff7bb'],
-  ['#8056cd','#ff9389','#ffda86'],
-  ['#151947','#47438e','#ce80b2'],
-  ['#665fc3','#ffab9c','#fff2b9']
-]
-
-function mix(a, b, t) {
-  const numbers = hex => hex.match(/../g).map(n => parseInt(n, 16))
-  const end = numbers(b.slice(1))
-  return 'rgb(' + numbers(a.slice(1)).map((v,i) => Math.round(v + (end[i]-v)*t)).join(',') + ')'
-}
 
 function box(c, color, x, y, w, h) {
   c.fillStyle = color
@@ -24,15 +12,11 @@ function disc(c, color, x, y, radius) {
   }
 }
 
-function sky(c, g) {
-  const phase = Number(g.score % 1200n) / 300
-  const i = Math.floor(phase)
-  const night = Math.max(0, 1 - Math.abs(phase-2))
-  const gradient = c.createLinearGradient(0, 0, 0, 176)
-  cycle[i].forEach((color,j) => gradient.addColorStop(j/2, mix(color, cycle[(i+1)%4][j], phase-i)))
-  box(c, gradient, 0, 0, 480, floor)
+function sky(c, g, colors) {
+  const { night, orbit } = colors
+  c.drawImage(skyBand.canvas, 0, 0, 480, floor)
   c.globalAlpha = night
-  for (let s = 0; s < 90; s++) {
+  if (night) for (let s = 0; s < 90; s++) {
     const x = (s * 173) % 480, y = (s*s*17) % 139
     box(c, '#fffccc', x, y, 1, 1)
     if (Math.sin(s + g.time*3) > .94) {
@@ -41,14 +25,15 @@ function sky(c, g) {
     }
   }
   c.globalAlpha = 1
-  const y = 66 + Math.round(83 * Math.sin(phase * Math.PI / 2) ** 2)
+  const y = 66 + Math.round(83 * orbit)
   disc(c, '#fffabd35', 402, y, 34)
   disc(c, '#fffabd55', 402, y, 28)
-  disc(c, night > .5 ? '#f1ffff' : '#fff9ae', 402, y, 22)
-  return night
+  disc(c, '#fff9ae', 402, y, 22)
+  c.globalAlpha = night
+  disc(c, '#f1ffff', 402, y, 22)
+  c.globalAlpha = 1
 }
 
-// Cache seamless scenery strips once. Each scroll ratio divides the course wrap.
 let seed = 381
 function rand(n) {
   seed = seed * 16807 % 2147483647
@@ -132,14 +117,94 @@ function strip(paint) {
   return tile
 }
 
-export function world(c, g) {
-  const night = sky(c,g)
+let scenery, skyBand
+function sceneryContext(width = 480) {
+  const tile = document.createElement('canvas')
+  tile.width = width
+  tile.height = floor
+  return tile.getContext('2d')
+}
+
+const rates = [.025,.075,.15,.25,.5,1]
+function scroll(g,i,target) {
+  const x = Math.round((g.scroll * rates[i] + (i ? 0 : g.clouds)) % 600)
+  target.drawImage(layers[i],-x,0)
+  if (x > 120) target.drawImage(layers[i],600-x,0)
+}
+
+let colors, score
+export function world(c, g, light) {
+  if (score !== g.shown) {
+    colors = palette(score = g.shown)
+    const band = skyBand ??= sceneryContext(1)
+    const gradient = band.createLinearGradient(0, 0, 0, 176)
+    colors.sky.forEach((color,j) => gradient.addColorStop(j/2, color))
+    box(band, gradient, 0, 0, 1, floor)
+  }
+  sky(c, g, colors)
   layers ??= [clouds, peaks, c => woods(c,173,'#5374ae',19),
     c => woods(c,192,'#286783',30), c => woods(c,213,'#17405c',22), trail].map(strip)
-  layers.forEach((tile,i) => {
-    const x = Math.round((g.scroll * [.025,.075,.15,.25,.5,1][i] + (i ? 0 : g.clouds)) % 600)
-    c.drawImage(tile,-x,0)
-    c.drawImage(tile,600-x,0)
-  })
-  box(c,'rgba(24,13,75,' + night*.54 + ')',0,0,480,270)
+  scenery ??= sceneryContext()
+  const target = colors.strength ? scenery : c
+  if (colors.strength) scenery.clearRect(0, 0, 480, floor)
+  for (let i = 0; i < 5; i++) if (!light || i !== 2) scroll(g, i, target)
+  if (colors.strength) {
+    scenery.save()
+    scenery.globalCompositeOperation = 'source-atop'
+    scenery.globalAlpha = colors.strength
+    box(scenery, colors.tint, 0, 0, 480, floor)
+    scenery.restore()
+    c.drawImage(scenery.canvas, 0, 0)
+  }
+  scroll(g, 5, c)
+  if (g.mode !== 'title' && g.marker !== null) {
+    const gap = g.marker - g.distance
+    if (gap >= -110n && gap < 450n) {
+      post(c, g.player.x + Math.round(Number(gap) - g.fraction))
+    }
+  }
+  return colors.night
+}
+
+function post(c, x) {
+  const y = floor - 62
+  const light = c.createRadialGradient(x, y, 2, x, y, 24)
+  light.addColorStop(0, '#fff5a6d9')
+  light.addColorStop(1, '#ffb53a00')
+  box(c, light, x - 24, y - 24, 48, 48)
+  c.globalAlpha = .78
+  box(c, '#482c58', x-2, y+7, 4, 55)
+  box(c, '#ffcf63', x, y+8, 1, 54)
+  box(c, '#482c58', x-6, y-7, 12, 14)
+  box(c, '#482c58', x-3, y-10, 6, 3)
+  box(c, '#ffbc4c', x-5, y-5, 10, 10)
+  box(c, '#fffcdc', x-2, y-5, 4, 10)
+  c.globalAlpha = 1
+}
+
+const stops = [
+  [0x4996ef, 0x96e4ff, 0xfff7bb, 0xffab76, 0, 0],
+  [0x8056cd, 0xff9389, 0xffda86, 0xff805a, .24, .14],
+  [0x403783, 0x9966b9, 0xffab8e, 0x442474, .4, .62],
+  [0x101638, 0x353b82, 0x9374ae, 0x131547, .62, 1],
+  [0x38387f, 0x886aba, 0xffadc2, 0x442665, .4, .62],
+  [0x665fc3, 0xffab9c, 0xfff2b9, 0xffab92, .19, .14]
+]
+
+export function palette(score) {
+  const phase = Number(score % 1200n) / 200
+  const i = Math.floor(phase)
+  const a = stops[i], b = stops[(i + 1) % stops.length]
+  const u = phase - i
+  const t = u * u * (3 - 2 * u)
+  const mix = (x, y) => x + (y - x) * t
+  function color(x, y) {
+    const channel = shift => Math.round(mix(x >> shift & 255, y >> shift & 255))
+    return 'rgb(' + channel(16) + ',' + channel(8) + ',' + channel(0) + ')'
+  }
+  return {
+    sky: [0, 1, 2].map(j => color(a[j], b[j])),
+    tint: color(a[3], b[3]), strength: mix(a[4], b[4]),
+    night: mix(a[5], b[5]), orbit: Math.sin(phase * Math.PI / 3) ** 2
+  }
 }
