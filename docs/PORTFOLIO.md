@@ -1,18 +1,18 @@
-# Lantern Leap
+# Bug Hop
 
-Keep a glass lantern glowing by chaining fireflies and close passes on a mountain trail that cycles from dusk to dawn.
+In Bug Hop, guide a glass lantern along a mountain trail from dusk to dawn. Catch fireflies and skim past hazards to build a bonus streak.
 
 ## How it was made
 
-Codex built Lantern Leap with vanilla JavaScript and HTML5 Canvas.\
+Codex built Bug Hop with vanilla JavaScript and HTML5 Canvas.\
 Code draws every pixel, from the lantern’s glass beads to the mountains, and synthesizes each sound with Web Audio.
 
 ## Portfolio details
 
 **Tags** — Game, Interactive, Pixel art, Canvas, JavaScript
 
-- [Play online](https://khushalvardhanneeli.github.io/endless-runner/)
-- [Canvas-only embed](https://khushalvardhanneeli.github.io/endless-runner/?embed=1)
+- [Play online](https://khushalvardhanneeli.github.io/bug-hop/)
+- [Canvas-only embed](https://khushalvardhanneeli.github.io/bug-hop/?embed=1)
 
 Use the [README iframe](../README.md#embedding) in a responsive 16:9 container. Other proportions show the full game with centered letterboxing.
 

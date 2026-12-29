@@ -1,4 +1,6 @@
-# Lantern Leap design notes
+# Bug Hop design notes
+
+Name history — Sky Hop → Lantern Leap → Bug Hop.
 
 - The existing repository was on main. Its agent.md identified itself as AGENTS.md, so I used that name and recorded the repository there.
 - Keep the new GitHub repository private until the owner chooses to publish. Use the owner's authenticated GitHub CLI and account-linked no-reply address.
@@ -17,7 +19,7 @@
 
 - Serve the repository root directly with relative imports, an empty `.nojekyll` and an inline SVG lantern. The SVG namespace is an identifier and causes no network request.
 - Add the game canvas to keyboard navigation and show focus. Retain gesture-triggered Web Audio. The browser under autoplay restrictions created no audio context on load or focus. After switching tabs, the first key or tap started the run and unlocked audio.
-- Tested a temporary static copy at `/endless-runner/` in a desktop browser and touch emulation at 390 × 844 and 844 × 390. All 11 modules loaded under the prefix. Start, jump, duck, mute, collision and retry passed without console errors or failed requests.
+- Tested a temporary static copy under the project subpath in a desktop browser and touch emulation at 390 × 844 and 844 × 390. All 11 modules loaded under the prefix. Start, jump, duck, mute, collision and retry passed without console errors or failed requests.
 
 ## Portfolio embedding
 
@@ -26,9 +28,8 @@
 - Pause on tab visibility changes and when the canvas goes offscreen. Also check CSS visibility for the same-origin portfolio because hiding a frame can leave its layout unchanged. Clear held input and discard elapsed hidden time on resume.
 - Tested the README iframe under a local project path with a scrollable parent, including a real tab switch and portrait and landscape touch emulation. The game clock stayed fixed during the tab switch. There were no console errors.
 
-## Lantern Leap release
+## Opening and bonuses
 
-- Change the display name only. Keep the existing high-score storage key to preserve records. The [name review](LEGAL.md#name) documents existing uses of both titles.
 - Wait 1.7 seconds before spawning the first low block. It reaches the player after about 4.2 seconds. Cap the opening at the starting speed for five seconds and space the first low blocks 2.2 seconds apart.
 - Put the first firefly over the second block and then one every four to seven obstacles. Its center sits 90 pixels above the trail, inside the lantern's reach during a full jump. Award 10 points for collecting it or 5 for clearing a hazard by at most five pixels. Limit each obstacle to one award.
 - An early downward movement of 16 screen pixels selects a duck. A quick tap jumps on release. Holding for 110 ms starts a longer jump. The swipe lasts at least 550 ms so lifting a finger does not immediately stand the lantern up.
@@ -79,3 +80,14 @@ all particles so visual quality never changes the shared random sequence.
 Keep scenery strips, cache sprites on first use and refresh the one-column
 sky texture only when the displayed score changes. This bounds memory
 without retaining 1200 score-dependent sky textures.
+
+## Bug Hop name check
+
+On 29 December 2026 a search found [devGrainne’s Bug Hop](https://devgrainne.itch.io/bug-hop),
+a puzzle game. The [developer’s announcement](https://www.reddit.com/r/playmygame/comments/1sk9ejs/)
+also lists iOS and Android releases. The owner chose Bug Hop for this
+runner. This search does not establish trademark availability.
+
+Changing the Pages path keeps the same origin. Use `bug-hop.best` and
+`bug-hop.muted` first. If either is missing, read its previous key once,
+copy the value when storage permits and leave the original intact.
