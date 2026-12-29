@@ -62,3 +62,11 @@ WebKit 27.2 baseline also silent using the existing Playwright cache.
 3. Pool blocks including their pickups, popup and motes (game, obstacles,
    particles). Compare unique identities over seeded play. Preserve random
    draws even if effects are culled. Check trace, startup and callback cost.
+
+   Keep. Unique motes 6941 → 31, blocks 203 → 2, popup 82 → 1.
+   Eight targeted tests pass. 19879 B, title 651.4 / 640.5 ms.
+   Callback totals 407.5 / 453.6 ms, p95 16.8 / 16.9, max 17.2.
+   A 360 ms instrumented startup outlier recurred outside play.
+
+4. audio.js and main.js. Suspend on pause, close on teardown, cap voices
+   and disconnect ended nodes. Measure context states and peak oscillators.

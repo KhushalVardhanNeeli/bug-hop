@@ -2,7 +2,7 @@ import { runner, move } from './player.js'
 import { spawn, hit, bonusFor } from './obstacles.js'
 
 export function run(previous, { best = 0n, bestDistance = null } = {}) {
-  return { events: [], clouds: 0, time: 0, player: runner(previous), mode: 'playing', blocks: [], intro: 5, delay: 1.7, speed: 160,
+  return { events: [], clouds: 0, time: 0, player: runner(previous), mode: 'playing', blocks: [], free: [], reward: {}, intro: 5, delay: 1.7, speed: 160,
     best, bestDistance, marker: bestDistance, passed: false, distance: 0n,
     multiplier: 1, streakLeft: 0, glow: 0, fireflies: 0, nearMisses: 0,
     untilFirefly: 2, popup: null, score: 0n, shown: 0n, fraction: 0, flash: 0, scroll: 0 }
@@ -26,7 +26,10 @@ function reward(g, bonus) {
   const points = (pickup ? 10n : 5n) * BigInt(g.multiplier)
   award(g, points)
   g.events.push(bonus)
-  g.popup = { points, height: g.player.y, life: .55 }
+  g.popup = g.reward
+  g.popup.points = points
+  g.popup.height = g.player.y
+  g.popup.life = .55
 }
 
 function cool(g, dt) {
@@ -109,7 +112,7 @@ export function advance(g, input, dt) {
     g.passed = true
     g.events.push('post')
   }
-  if (g.blocks[0]?.x < -20) g.blocks.shift()
+  if (g.blocks[0]?.x < -20) g.free.push(g.blocks.shift())
 }
 
 export function isEmbed(search) {
