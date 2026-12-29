@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101328">
 <title>Lantern Leap</title>
 <meta name="description" content="Guide a glowing lantern through a mountain forest in Lantern Leap. Collect fireflies and dodge lava blocks in this pixel-art endless runner.">
 <meta property="og:title" content="Lantern Leap">
@@ -20,11 +21,16 @@
 <link rel="modulepreload" href="./src/world.js">
 <style>
   * { box-sizing:border-box }
-  body { margin:0; background:#101328; min-height:100dvh; display:grid; place-items:center;
+  html { --height:100vh; overscroll-behavior:none }
+  @supports(height:100dvh) { html { --height:100dvh } }
+  body { margin:0; background:#101328; height:var(--height);
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    grid-template-columns:100%; grid-template-rows:100%; overflow:hidden;
+    -webkit-tap-highlight-color:transparent; -webkit-user-select:none; touch-action:none; display:grid; place-items:center;
     color:#d0d7f7; font:bold clamp(11px,1.25vw,16px) monospace; user-select:none }
-  body.running { overflow:hidden; overscroll-behavior:none; touch-action:none }
-  main { width:min(96vw, calc((100dvh - 80px)*16/9),1440px) }
-  .stage { position:relative; touch-action:none }
+  .embed body {padding:0}
+  main { width:min(96vw,100%,calc((var(--height) - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9),1440px) }
+  .stage { width:var(--fit,100%); margin:auto; position:relative; touch-action:none }
   #pause {
     position:absolute; left:50%; top:8%; translate:-50% -50%;
     width:clamp(44px,7%,70px); min-width:0; aspect-ratio:1;
@@ -42,6 +48,7 @@
   #sound { margin-left:auto }
   .touch { display:none }
   @media (pointer:coarse), (max-width:700px) {
+    main {width:min(100%,calc((var(--height) - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9))}
     .desktop {display:none}
     .touch {display:block}
     footer {gap:1em}
@@ -55,9 +62,9 @@
   }
   @media (max-height:180px), (max-width:180px) {
     .framed footer { display:none }
-    .framed:not(.embed) main { width:min(96vw, 166dvh) }
+    .framed:not(.embed) main { width:min(96vw, calc(var(--height)*1.66)) }
   }
-  .embed main { width:min(100vw, calc(100dvh * 16 / 9)) }
+  .embed main { width:min(100vw, calc(var(--height) * 16 / 9)) }
   .embed canvas { outline:none; box-shadow:none }
   .embed footer { display:none }
 </style>

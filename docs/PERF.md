@@ -98,3 +98,9 @@ WebKit 27.2 baseline also silent using the existing Playwright cache.
    zoom gestures, theme color, first measurement in rAF after load and
    ResizeObserver thereafter. Target full width at 390 portrait and
    unchanged 16:9 after rotation, no early style reads in Firefox.
+
+   Keep. Firefox twice reported 374.4 → 390 px portrait, 551.1 px
+   landscape and 1382.4 px desktop. Embedded width 390 / 693.3 / 1440.
+   Instrumented pre-load getComputedStyle calls in iframe 1 → 0 on both
+   runs. No early-layout warning. Synthetic host alone logged quirks
+   mode on both, corrected its missing doctype. 20631 B, 639.1 / 645.6 ms.

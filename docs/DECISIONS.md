@@ -60,3 +60,22 @@ Use the counting score so a large bonus rolls into view gradually. Ease each cha
 - Store a strictly higher completed score and its whole-pixel distance together as decimal strings in one local storage entry. Track distance independently of bonus points and the 48,000-pixel scenery wrap. Preserve older score-only saves until beaten. No distance can be inferred reliably for them. Blocked storage leaves the record in memory for retries.
 - Fix the marker at the previous record distance when a run starts. Passing it alive triggers a single chime and burst. The marker has no collision box and awards no points. The end screen counts pickups and close passes once per obstacle regardless of multiplier.
 - In standalone mode Escape toggles pause. With `?embed=1`, ignore Escape entirely, including when paused. Leave focus, default behavior and propagation alone. The same-origin portfolio listens inside the frame to close its overlay. No cross-window messages are needed. P and the on-screen button still toggle pause in both modes. Hidden frames stay silent and frozen.
+
+## Phase 5 · phone fit and performance
+
+Keep the 480 × 270 camera in both orientations. Portrait fills the safe width
+and letterboxes vertically. A taller camera would add scenery without making
+the hazards larger at that width. Neither the 422 px approach nor the clock
+changes. In standalone mode snap to integer scale within 4% of fitting.
+Embedded mode uses every available pixel inside the host.
+
+A ground touch launches immediately. A downward move of 16 CSS px in the
+first 110 ms converts that press to a duck on the next step. The first
+jump frames and sound can precede the swipe. Airborne swipes never ground
+the player early. Keep the final-descent jump buffer.
+
+Reduce only drawn detail below roughly 45 fps over two seconds. Simulate
+all particles so visual quality never changes the shared random sequence.
+Keep scenery strips, cache sprites on first use and refresh the one-column
+sky texture only when the displayed score changes. This bounds memory
+without retaining 1200 score-dependent sky textures.

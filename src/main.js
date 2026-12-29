@@ -59,7 +59,7 @@ const clock = createClock(step => {
   if (game.events.includes('save')) save(game.best, game.bestDistance)
 })
 
-let pending, host, intersection, changes
+let resize, pending, host, intersection, changes
 let inView = true, away = false, light = false
 let start, frames = 0
 function syncVisibility() {
@@ -99,8 +99,19 @@ canvas.addEventListener('pointerdown', event => {
 }, { capture: true, signal })
 
 document.addEventListener('visibilitychange', syncVisibility, { signal })
+function fit(width) {
+  const pixels = Math.floor(width / 480) * 480
+  canvas.parentElement.style.setProperty('--fit', !embedded && pixels >= width*.96 ? pixels+'px' : '100%')
+}
 function observe() {
-  if (away || !framed) return
+  if (away) return
+  const main = document.querySelector('main')
+  fit(main.getBoundingClientRect().width)
+  if (window.ResizeObserver) {
+    resize = new ResizeObserver(entries => fit(entries[0].contentRect.width))
+    resize.observe(main)
+  } else addEventListener('resize', () => fit(main.getBoundingClientRect().width), { signal })
+  if (!framed) return
   if (window.frameElement) {
     host = getComputedStyle(frameElement)
     changes = new MutationObserver(syncVisibility)
@@ -121,6 +132,7 @@ addEventListener('pagehide', e => {
   syncVisibility()
   closeAudio()
   if (e.persisted) return
+  resize?.disconnect()
   intersection?.disconnect()
   changes?.disconnect()
   listeners.abort()
