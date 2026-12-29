@@ -88,3 +88,13 @@ WebKit 27.2 baseline also silent using the existing Playwright cache.
 6. input.js and main.js. Replace the 110 ms wait with immediate pointer
    buffering. A prompt down-swipe from the ground claims that touch,
    cancelling its jump. Check press, cancellation and duck on touch.
+
+   Keep. CDP touches sampled after 22 ms gave old y 0 / 0, new
+   9.7 / 15.8. Both then ducked at y 0. Initial slow probe with
+   uncached import missed the 110 ms window on both builds. 20250 B,
+   653.6 / 631.7 ms. Swipe can show initial upward motion and sound.
+
+7. index.html and main.js. Fit safe viewport, remove touch highlights and
+   zoom gestures, theme color, first measurement in rAF after load and
+   ResizeObserver thereafter. Target full width at 390 portrait and
+   unchanged 16:9 after rotation, no early style reads in Firefox.

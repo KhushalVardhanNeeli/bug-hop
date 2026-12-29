@@ -45,6 +45,10 @@ function draw() {
 
 const clock = createClock(step => {
   const playing = game.mode === 'playing'
+  if (input.cancelLaunch) {
+    game.player.y = game.player.vy = game.player.squash = 0
+    input.cancelLaunch = false
+  }
   advance(game, input, step)
   if (playing !== (game.mode === 'playing')) {
     pauseButton.hidden = game.mode !== 'playing'
