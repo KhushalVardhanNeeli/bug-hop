@@ -8,6 +8,15 @@ The game is served from the root of `main`. No build, package install, environme
 
 This is the default project URL for the verified Git remote `KhushalVardhanNeeli/bug-hop`. If your account uses a custom Pages domain, check the address displayed by GitHub.
 
+## Repository description
+
+GitHub updated the Pages website link on rename but kept the previous description.
+As the owner, open [Bug Hop](https://github.com/KhushalVardhanNeeli/bug-hop),
+select the gear beside **About**, replace **Description** with the text below
+and select **Save changes**. Leave the Website field and topics unchanged.
+
+> Bug Hop is a Canvas endless runner with a lantern character, fireflies and procedural art and sound.
+
 ## GitHub Pages on GitHub Free
 
 ### Make the repository public
