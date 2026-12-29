@@ -4,66 +4,33 @@
 
 A little glass lantern runs through an alpine forest in this game inspired by classic endless runners. Hold a jump to catch a firefly over a lava block, or slip under a low flyer for a close pass. Chain bonuses to light up the trail as dusk fades into night. Each retry gives your lantern a new look.
 
-## Embedding
-
-Paste this into a portfolio page. The canvas keeps its 16:9 shape and centers itself if the frame has different proportions.
-
-```html
-<iframe
-  title="Bug Hop — pixel-art endless runner"
-  src="https://khushalvardhanneeli.github.io/bug-hop/?embed=1"
-  loading="lazy"
-  style="display:block;width:100%;aspect-ratio:16/9;border:0">
-</iframe>
-```
-
-Click or tap to start and focus the game. The `?embed=1` view hides the footer and its touch buttons. Swipe down to duck. The pause button stays on the canvas. In this mode the game leaves Escape available to the host. A same-origin overlay can listen for it on the frame document. See [portfolio copy and colors](docs/PORTFOLIO.md) and the [publishing guide](docs/DEPLOY.md#troubleshooting-a-404).
-
 ## Play locally
 
-From the project directory, run
+Run `python -m http.server 8000 --bind 127.0.0.1` from this folder and open [localhost](http://127.0.0.1:8000/).
 
-```sh
-python -m http.server 8000 --bind 127.0.0.1
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Start, jump or retry | Space or ↑ | Tap |
+| Jump higher | Hold the key | Hold the screen |
+| Duck | Hold ↓ | Swipe down or hold Duck |
+| Pause or resume | P | Tap the pause or play icon |
+| Toggle sound | M | Tap Sound on the full page |
+
+A firefly adds 10 points and a close pass adds 5. Pick up another bonus within 3.5 seconds to double it. Keep the streak going for triple points. The little lantern post marks your best distance.
+
+## How the portfolio opens the game
+
+This repository serves [the full game](https://khushalvardhanneeli.github.io/bug-hop/) from `index.html`. The [portfolio](https://khushalvardhanneeli.github.io/) is a separate site on the same domain. Its Games section loads the canvas in an iframe only when you choose Play.
+
+```html
+<iframe title="Bug Hop" src="https://khushalvardhanneeli.github.io/bug-hop/?embed=1"
+  style="width:100%;aspect-ratio:16/9;border:0"></iframe>
 ```
 
-Open [localhost on port 8000](http://127.0.0.1:8000/) in a modern browser. Stop the server with Ctrl+C. Any static server that serves JavaScript modules works. No build or package installation is needed.
+The embedded view hides the footer. Swipe down to duck. P pauses the game and Escape closes the portfolio dialog. On the full page, Escape pauses or resumes play.
 
-| Action | Keyboard | Touch or mouse |
-| --- | --- | --- |
-| Start or retry | Space or ↑ | Tap or click the game |
-| Jump | Space or ↑ | Tap or click the game |
-| Jump higher | Hold the jump key | Hold the press |
-| Duck | Hold ↓ | Swipe down or hold Duck on touch screens |
-| Pause or resume | P in both views, Esc in standalone | Press the pause or play icon at the top of the game |
-| Toggle audio | M | Select Sound in the standalone view |
+## Development
 
-Press jump up to 100 ms before landing to jump again on contact. Every obstacle can be jumped. Try a short tap just before a block, or press earlier and hold for a longer arc. Rotate a phone to landscape for a larger view.
+Built with Codex using JavaScript, Canvas and Web Audio. The game draws its artwork and generates its sounds in code. Run `node --test` with Node 24 to check gameplay, input, storage and hosting.
 
-The game pauses while hidden. A manual pause lasts until you resume. The browser remembers mute when storage is available. Reduced motion disables shake, squash, dust, ember trails and score flashes, and limits sparkles.
-
-## Scoring
-
-The first five seconds stay at 160 pixels per second with low blocks and a wider gap. Speed then rises gradually toward 300 pixels per second.
-
-- Travel ten world pixels for **1 point**.
-- Catch a glowing firefly near the top of a held jump for **10 points**.
-- Clear an obstacle by five pixels or less for **5 points**. Each obstacle pays at most one bonus. Missing a bonus costs nothing.
-
-Earn another bonus within **3.5 seconds** for double points. A third bonus and each one after it pay triple while the streak lasts. The glow fades when the chain ends. You keep every point, and distance always scores at the same rate.
-
-The small lantern post marks where your best run ended. Pass it for a chime and a shower of sparks. The post is safe to run through. A collision shows your score, best, fireflies and near-misses. Wait about a third of a second and press again to retry.
-
-Your best score and the distance for that run stay in this browser when storage is available. Older scores get a marker once you set a new record.
-
-## How it works
-
-The game uses native JavaScript modules, a 480 × 270 Canvas and a fixed 120 Hz simulation. Pixel grids, mirrored character halves, bitmap lettering and cached scenery strips supply the artwork. Web Audio oscillators generate the sound cues. The game makes no requests to external services.
-
-## Tests
-
-With a recent Node.js version (tested on Node 24), run `node --test` from this directory. The suite covers all four screens, character symmetry, jump clearance, ducking, restart, large scores, an hour of simulated play, relative module paths, page metadata, embedding, manual pause, hidden frames, mute storage, swipe duration, buffered jumps, bonus streaks, palette transitions and record markers.
-
-## NOTICE
-
-All game art and audio are original to Bug Hop and generated by code. See the [MIT License](LICENSE) and [originality review](docs/LEGAL.md).
+See the [portfolio notes](docs/PORTFOLIO.md), [publishing guide](docs/DEPLOY.md), [MIT License](LICENSE) and [originality review](docs/LEGAL.md).
