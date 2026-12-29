@@ -7,7 +7,7 @@ import { drawPlayer, halo } from './player.js'
 import { obstacles } from './obstacles.js'
 import { input, resetInput, bindControls } from './input.js'
 import { world } from './world.js'
-import { createClock, isEmbed, pauseKey } from './session.js'
+import { createClock, isEmbed, pauseKey } from './game.js'
 
 const embedded = isEmbed(location.search)
 const framed = window.self !== window.top

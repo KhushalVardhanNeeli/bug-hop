@@ -43,3 +43,11 @@ WebKit 27.2 baseline also silent using the existing Playwright cache.
    in world.js and fixed clock/session helpers in game.js. Update main.js
    and test imports. Target fewer requests and faster full first frame.
 
+
+   Keep. 14 → 12 requests, 20828 → 20061 B. Old 990.8 / 966.4 ms,
+   new 633.7 / 652.2 / 646.8. Seven targeted tests pass.
+
+2. Cache sprites in art.js and sky and halo gradients in world.js and
+   player.js. Use opaque canvas in main.js, skip invisible stars and tint,
+   replace glyph callbacks in ui.js. Target fewer rectangles, gradients
+   and less callback time. Existing mountains, forest and trail already cached.

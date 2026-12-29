@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createClock, isEmbed, pauseKey } from '../src/session.js'
+import { createClock, isEmbed, pauseKey } from '../src/game.js'
 import { run, advance, togglePause } from '../src/game.js'
 
 test('only the embed=1 parameter requests canvas-only mode', () => {

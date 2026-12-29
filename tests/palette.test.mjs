@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { palette } from '../src/palette.js'
+import { palette } from '../src/world.js'
 
 test('the sky and hills ease through dusk, twilight, night and dawn, then loop', () => {
   const phases = [0n,200n,400n,600n,800n,1000n,1200n].map(palette)
