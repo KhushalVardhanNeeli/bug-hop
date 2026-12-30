@@ -213,3 +213,72 @@ alternating old/new loads measured 971.2 / 1352.1 / 997.9 ms old and
 in each batch. Single-load latency and collector timing are not bounded.
 All seven changes improved their targeted measures and were retained.
 No implementation was reverted. The observed misses above remain open.
+
+## Discovery and device audit · 30 December 2026
+
+### Before edits · bcc0442
+
+Windows, local `/bug-hop/`, same Phase 5 gzip and transfer allowances, CDP
+slow 4G settings, 1440 × 900 fresh contexts, seed 123 and Space. The
+Playwright probe wraps the first game frame through the last overlay draw.
+It holds jump and buffers it 0.39 s before hazards. It samples rAF intervals
+with a reusable typed array after 1.5 s, records long tasks through
+PerformanceObserver and collects heap only at the boundaries. Shorter
+tasks are unverified. Close cycles move the mouse to the host and clear
+the CDP console before collecting.
+
+The initial Chromium headless shell (159.0.8154.6) transferred 20,840 B
+in 12 requests. Title 1646 / 864.7 / 878 ms, peak startup task 296 ms.
+Native median / p95 16.7 / 16.7 ms, peak 16.8 ms. At 4× the unmodified
+game measured 16.7 / 50 ms, peak 66.7 ms, 37 intervals over 50 ms and a
+65 ms task. Heap 1,538,676 B cold, 1,794,780 at one minute and 1,815,368
+at five. Closes 11–16 held 766,728 B, one document and no JS listeners.
+Use the installed Chrome 159.0.8154.113 from Phase 5 for the paired run.
+Do not mix its results with the shell.
+
+### Plan and acceptance checks
+
+1. Group related module requests and preload hints in `index.html`, `src/`
+   and the affected imports. Target fewer requests and lower transfer to
+   cover the new content. Compare cold titles and the seeded trace.
+2. Use existing footer space in `index.html` for the byline and hints.
+   Check metadata, request destinations and fixed-seed screenshots against
+   the original. Preserve every canvas rectangle and the complete embed.
+3. Check the DOM controls, end-of-run feedback and UI labels. Use the
+   collision transition for one announcement and at most one pulse. Check
+   focus, rotation, retry, a tie, blocked storage, mute and reduced motion.
+4. Repeat the Chrome run, compare paired title loads and run the full
+   browser matrix after changes. Keep the test harness out of production.
+
+### Chrome reference
+
+20,840 B in 12 requests. Complete title 824.9 / 761.5 / 686.7 ms,
+median 761.5 ms. Largest startup long task 131 ms. No observed long tasks
+during play. Cold heap 1,818,780 B. Used heap after each minute follows.
+
+| Minute | CPU | Median ms | p95 ms | Peak ms | Over 50 ms | Heap B |
+|---|---|---:|---:|---:|---:|---:|
+| 1 | Native | 16.7 | 16.8 | 18.1 | 0 | 2,077,580 |
+| 2 | 4× | 16.7 | 16.9 | 50.0 | 0 | 2,067,264 |
+| 3 | Native | 16.7 | 16.9 | 17.2 | 0 | 2,078,144 |
+| 4 | Native | 16.7 | 16.9 | 17.9 | 0 | 2,072,512 |
+| 5 | Native | 16.7 | 16.8 | 17.2 | 0 | 2,097,216 |
+
+Warm growth 19,636 B. Closes 1–5 went from 820,568 to 836,792 B.
+Closes 11–16 stayed at 855,548 B with one document, eight nodes and
+no JS listeners. Chrome 159, Firefox 159 and WebKit 27.2 at 390 × 844
+with blocked storage were silent standalone and framed. Firefox needed
+a test process outside the Windows sandbox.
+
+Group player and obstacle functions in `actors.js`, browser listeners
+in `main.js` and event-driven audio and particles in `feedback.js`.
+Update the preload list and imports only for moved functions. Check
+for byte-identical function bodies and leave the replay assertions fixed.
+
+### Request grouping
+
+Kept. Three alternating old/new title loads took 685 / 764.4 / 766.4 ms
+and 652.9 / 763.5 / 674.7 ms. Transfer dropped to 19,242 B and 9 requests.
+The moved actor, audio, particle and simulation bodies matched the original
+source after imports. All 32 tests and the mid-run rotation check passed.
+The only replay edit was the import path for the particle functions.

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { run, advance } from '../src/game.js'
-import { spawn } from '../src/obstacles.js'
+import { spawn } from '../src/actors.js'
 import { hazards } from '../src/art.js'
 
 const dt = 1/120

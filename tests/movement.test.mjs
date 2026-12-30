@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { move, runner, landingSoon, jumpWindow } from '../src/player.js'
-import { effects, motes } from '../src/particles.js'
+import { move, runner, landingSoon, jumpWindow } from '../src/actors.js'
+import { effects, motes } from '../src/feedback.js'
 
 const dt = 1 / 120
 test('a press in the final 100 ms launches exactly once on contact', () => {

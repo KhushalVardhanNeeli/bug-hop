@@ -1,5 +1,4 @@
-import { runner, move } from './player.js'
-import { spawn, hit, bonusFor } from './obstacles.js'
+import { runner, move, spawn, hit, bonusFor } from './actors.js'
 
 export function run(previous, { best = 0n, bestDistance = null } = {}) {
   return { events: [], clouds: 0, time: 0, player: runner(previous), mode: 'playing', blocks: [], free: [], reward: {}, intro: 5, delay: 1.7, speed: 160,

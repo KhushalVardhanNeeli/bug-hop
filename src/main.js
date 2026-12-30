@@ -1,13 +1,9 @@
 import { overlay } from './ui.js'
-import { play, silence, closeAudio } from './audio.js'
-import { effects, particles } from './particles.js'
+import { play, silence, closeAudio, unlock, toggle, muted, effects, particles } from './feedback.js'
 import { loadRecord, save } from './storage.js'
-import { run, advance, togglePause } from './game.js'
-import { drawPlayer, halo } from './player.js'
-import { obstacles } from './obstacles.js'
-import { input, resetInput, bindControls } from './input.js'
+import { run, advance, togglePause, createClock, isEmbed, pauseKey } from './game.js'
+import { drawPlayer, halo, obstacles, jumpWindow, landingSoon } from './actors.js'
 import { world } from './world.js'
-import { createClock, isEmbed, pauseKey } from './game.js'
 
 const embedded = isEmbed(location.search)
 const framed = window.self !== window.top
@@ -25,8 +21,90 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const ctx = canvas.getContext('2d', { alpha: false }) || canvas.getContext('2d')
 ctx.imageSmoothingEnabled = false
 export const game = run(undefined, loadRecord())
-const unbind = bindControls(game)
 game.mode = 'title'
+
+const listeners = new AbortController()
+const { signal } = listeners
+
+export const input = { held: false, duck: false, swipe: 0, buffer: 0, cancelLaunch: false }
+const sound = document.querySelector('#sound')
+function updateSoundLabel() {
+  sound.textContent = muted ? 'Sound off' : 'Sound on'
+}
+updateSoundLabel()
+sound.addEventListener('click', () => {
+  toggle()
+  updateSoundLabel()
+}, { signal })
+
+const jump = new Set()
+const duck = new Set()
+function change(keys, id, down) {
+  if (down) {
+    keys.add(id)
+    if (keys === jump) {
+      canvas.focus({ preventScroll: true })
+      unlock()
+      input.buffer = jumpWindow
+    }
+  } else keys.delete(id)
+  input.held = jump.size > 0
+  input.duck = duck.size > 0
+}
+
+function key(event) {
+  if (event.code === 'Space' && event.target.tagName === 'BUTTON') return
+  const down = event.type === 'keydown'
+  if (event.code === 'KeyM' && down && !event.repeat) return sound.click()
+  if (event.target === canvas && ['ArrowLeft','ArrowRight'].includes(event.code)) {
+    event.preventDefault()
+    return
+  }
+  if (!['Space','ArrowUp','ArrowDown'].includes(event.code)) return
+  event.preventDefault()
+  if (!event.repeat) change(event.code === 'ArrowDown' ? duck : jump, event.code, down)
+}
+addEventListener('keydown', key, { signal })
+addEventListener('keyup', key, { signal })
+let gesture
+function resetInput() {
+  gesture = undefined
+  jump.clear()
+  duck.clear()
+  Object.assign(input, { held: false, duck: false, swipe: 0, buffer: 0, cancelLaunch: false })
+}
+addEventListener('blur', resetInput, { signal })
+
+canvas.addEventListener('pointermove', e => {
+  if (gesture?.id !== e.pointerId || e.clientY - gesture.y < 16 || e.timeStamp - gesture.time > 110) return
+  if (gesture.grounded) input.cancelLaunch = true
+  gesture = undefined
+  input.buffer = 0
+  input.swipe = .55
+  change(jump, e.pointerId, false)
+  change(duck, e.pointerId, true)
+}, { signal })
+
+function bind(target, keys) {
+  target.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || !e.isPrimary) return
+    target.setPointerCapture(e.pointerId)
+    if (keys === jump && e.pointerType === 'touch' && document.body.classList.contains('running')) {
+      const p = game.player
+      if (!landingSoon(p)) gesture = { id: e.pointerId, y: e.clientY, time: e.timeStamp, grounded: !p.y && !p.vy }
+    }
+    change(keys, e.pointerId, true)
+  }, { signal })
+  target.addEventListener('lostpointercapture', e => {
+    if (gesture?.id === e.pointerId) gesture = undefined
+    change(jump, e.pointerId, false)
+    change(duck, e.pointerId, false)
+  }, { signal })
+  target.addEventListener('contextmenu', e => e.preventDefault(), { signal })
+}
+
+bind(canvas, jump)
+bind(document.querySelector('#duck'), duck)
 
 function draw() {
   ctx.save()
@@ -86,9 +164,7 @@ function pause() {
   draw()
 }
 
-pauseButton.onclick = pause
-const listeners = new AbortController()
-const { signal } = listeners
+pauseButton.addEventListener('click', pause, { signal })
 addEventListener('keydown', event => {
   if (pauseKey(event, embedded)) pause()
 }, { signal })
@@ -136,8 +212,6 @@ addEventListener('pagehide', e => {
   intersection?.disconnect()
   changes?.disconnect()
   listeners.abort()
-  pauseButton.onclick = null
-  unbind()
 }, { signal })
 addEventListener('pageshow', () => {
   away = false

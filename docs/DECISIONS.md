@@ -96,3 +96,18 @@ runner. This search does not establish trademark availability.
 Changing the Pages path keeps the same origin. Use `bug-hop.best` and
 `bug-hop.muted` first. If either is missing, read its previous key once,
 copy the value when storage permits and leave the original intact.
+
+## Discovery and device audit
+
+Use the existing 44 px footer below the standalone canvas. It already
+reserves room for controls, even at 844 × 390 where only 11 px remain
+above the game. Keep the heading and linked credit together and allow
+more room in portrait if available. Keep all page copy outside the stage
+and hidden with the footer in the portfolio. Preserve the canvas artwork,
+480 × 270 camera, integer fitting and safe-area calculations.
+
+The baseline already shows the best, waits 320 ms after impact, accepts
+Space and draws a touch retry prompt. Rotation preserved the running clock.
+The pause target measured at least 44 px, the sound target 42 px. The low
+block has two short peaks, the taller one has horns and the flyer has wings
+and a gap underneath. Their silhouettes work without colour.

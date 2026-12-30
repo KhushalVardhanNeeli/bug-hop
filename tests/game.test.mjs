@@ -1,11 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { run, advance } from '../src/game.js'
-import { look, lantern, skinCount } from '../src/art.js'
+import { look, lantern, skinCount, hazards } from '../src/art.js'
 import { overlay } from '../src/ui.js'
-import { runner, move } from '../src/player.js'
-import { hit } from '../src/obstacles.js'
-import { hazards } from '../src/art.js'
+import { runner, move, hit } from '../src/actors.js'
 
 test('distance remains exact beyond safe integers and flashes at hundreds', () => {
   const g = run()

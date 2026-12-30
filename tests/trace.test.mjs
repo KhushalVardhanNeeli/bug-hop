@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { run, advance } from '../src/game.js'
-import { effects, motes } from '../src/particles.js'
+import { effects, motes } from '../src/feedback.js'
 
 // Golden trace recorded against 819a4b4, including the effects RNG stream.
 test('five seeded minutes match original spawns, speed and rewards', t => {
