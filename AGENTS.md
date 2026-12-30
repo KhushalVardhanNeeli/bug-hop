@@ -167,12 +167,9 @@ Do not add a duplicate to this repo. Preserve the empty `.nojekyll` marker.
 
 Goal: searching "Bug Hop" together with the creator's name should find this game.
 
-Status checked against `2f2f86d` and the live site on 29 December 2026.
-Treat the first two bullets below as requirements for the next SEO goal.
-The game has a title, description, Open Graph text and controls. The creator
-credit, visible heading and introduction, portfolio link, creator metadata,
-canonical link, Twitter text, JSON-LD and noscript sentence are still pending.
-The portfolio already links to Bug Hop and lists the game in its sitemap.
+The standalone page now credits Khushal Vardhan Neeli and links to the
+portfolio. Keep the following requirements in place. Search placement and
+indexing remain unverified.
 
 - In normal mode (not `?embed=1`) the page has real text: an h1 "Bug Hop", one or
   two plain sentences about the game and "by Khushal Vardhan Neeli", the

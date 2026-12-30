@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const root = new URL('../', import.meta.url)
+const portfolio = 'https://khushalvardhanneeli.github.io/'
+const canonical = portfolio + 'bug-hop/'
 const html = readFileSync(new URL('index.html', root), 'utf8')
 
 test('game entry and imports stay inside a project subdirectory', () => {
@@ -25,12 +27,35 @@ test('game entry and imports stay inside a project subdirectory', () => {
   const hints = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)"/g)]
   assert.equal(hints.length, visited.size)
   assert.deepEqual(new Set(hints.map(([, path]) => new URL(path, root).href)), visited)
-  assert.doesNotMatch(html, /(?:href|src)\s*=\s*["'](?:\/|https?:)|@import|@font-face/i)
+  const local = html
+    .replace(`<link rel="canonical" href="${canonical}">`, '')
+    .replace(`<a href="${portfolio}">`, '')
+  assert.doesNotMatch(local, /(?:href|src)\s*=\s*["'](?:\/|https?:)|@import|@font-face/i)
 })
 
-test('page metadata and favicon are self-contained', () => {
-  assert.match(html, /<title>Bug Hop<\/title>/)
-  assert.ok(html.includes('property="og:title" content="Bug Hop"'))
+test('the standalone page credits the creator and shares a single game URL', () => {
+  const name = 'Khushal Vardhan Neeli'
+  const title = 'Bug Hop by ' + name
+  const description = html.match(/<meta name="description" content="([^"]+)"/)[1]
+  assert.ok(description.startsWith(title))
+  assert.ok(html.includes(`<title>${title}</title>`))
+  assert.ok(html.includes(`<link rel="canonical" href="${canonical}">`))
+  assert.ok(html.includes(`property="og:url" content="${canonical}"`))
+  for (const prefix of ['og', 'twitter']) {
+    assert.ok(html.includes(`"${prefix}:title" content="${title}"`))
+    assert.ok(html.includes(`"${prefix}:description" content="${description}"`))
+  }
+  const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
+  assert.equal(schema['@type'], 'VideoGame')
+  assert.equal(schema.name, 'Bug Hop')
+  assert.equal(schema.url, canonical)
+  assert.deepEqual(schema.author, { '@type': 'Person', name, url: portfolio })
+  const footer = html.match(/<footer>([\s\S]*?)<\/footer>/)[1]
+  assert.ok(footer.includes(`<h1>Bug Hop</h1> by <a href="${portfolio}">${name}</a>`))
+  assert.match(html, /<noscript>[^<]*Bug Hop[^<]*<\/noscript>/)
+})
+
+test('the favicon and canvas are self-contained', () => {
   assert.match(html, /<canvas[^>]+aria-label="Bug Hop\./)
   for (const field of ['description', 'viewport', 'theme-color', 'og:title', 'og:description']) {
     assert.ok(html.includes('"' + field + '" content="'), field)

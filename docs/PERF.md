@@ -282,3 +282,17 @@ and 652.9 / 763.5 / 674.7 ms. Transfer dropped to 19,242 B and 9 requests.
 The moved actor, audio, particle and simulation bodies matched the original
 source after imports. All 32 tests and the mid-run rotation check passed.
 The only replay edit was the import path for the particle functions.
+
+### Standalone copy
+
+The first footer layout used 19,656 B. All 60 canvas crops matched, but
+the text wrapped across the lower edge at 390 × 220. Reject that layout.
+Let the footer use free side margins on short screens in `index.html`
+and hide the redundant touch hint where the buttons would crowd it.
+Check the credit, buttons and unchanged stage again.
+
+The short-screen fix used 19,725 B in 9 requests. Three alternating
+original / updated cold title timings were 774.9 / 717.3 / 688.6 ms and
+675.9 / 824.6 / 653.5 ms respectively. One updated startup task reached
+170 ms. The second layout passed all 60 crop comparisons with no footer
+overflow at 390 × 220. Check the same set after the control changes.

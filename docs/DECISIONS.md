@@ -111,3 +111,9 @@ Space and draws a touch retry prompt. Rotation preserved the running clock.
 The pause target measured at least 44 px, the sound target 42 px. The low
 block has two short peaks, the taller one has horns and the flyer has wings
 and a gap underneath. Their silhouettes work without colour.
+
+On tall portrait screens the footer's credit sits in the free space
+above the canvas. At short heights the footer can extend into the side
+margins within the safe width. This accommodates the 390 × 220 check
+without moving the camera. The linked author name opens the portfolio.
+Metadata and the link do not load any external resource.
