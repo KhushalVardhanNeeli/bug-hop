@@ -25,7 +25,11 @@ readiness, embed-ready and portfolio handoff, then performance and device
 polish. See `TODO.md`, `docs/LEGAL.md`, `docs/DEPLOY.md`, `docs/PORTFOLIO.md`
 and `docs/PERF.md`.
 
-Current work comes from the owner as separate goals.
+Standalone discovery and phone and desktop controls are implemented.
+The game-over screen marks new records. Enter also retries. Keep the
+320 ms lockout and announce results only once per run. Respect mute and
+reduced motion for the optional impact pulse. Future work comes from the
+owner as separate goals.
 
 See the [docs index](docs/README.md). GitHub Pages serves `main` from
 `/ (root)`. Use the current URLs above and in the embed contract. Check

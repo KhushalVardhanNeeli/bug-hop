@@ -46,14 +46,15 @@
   main { position:relative; width:min(96vw,100%,calc((var(--height) - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*16/9),1440px) }
   .stage { width:var(--fit,100%); margin:auto; position:relative; touch-action:none }
   #pause {
-    position:absolute; left:50%; top:8%; translate:-50% -50%;
+    position:absolute; left:50%; top:max(22px,8%); translate:-50% -50%;
     width:clamp(44px,7%,70px); min-width:0; aspect-ratio:1;
     padding:0; background:none; border:0; box-shadow:none
   }
   #pause:focus-visible { outline:2px solid #fff }
   canvas { display:block; width:100%; image-rendering:pixelated; touch-action:none;
     outline:3px solid #363c64; box-shadow:0 8px #080c1c; cursor:pointer }
-  canvas:focus-visible { outline-color:#a2fff0 }
+  output { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  :focus-visible { outline:2px solid #a2fff0; outline-offset:2px }
   footer { display:flex; align-items:center; gap:1em; margin-top:14px; height:44px }
   .about { margin-right:auto; line-height:1.4 }
   h1 { display:inline; font-size:1.15em; color:#ffe55d }
@@ -63,7 +64,7 @@
   }
   kbd,button { color:inherit; background:#222946; border:1px solid #454f78;
     font:inherit; padding:.35em .65em; border-radius:5px; box-shadow:0 2px #070b19 }
-  button { min-height:42px; cursor:pointer; touch-action:none }
+  button { min-height:44px; cursor:pointer; touch-action:none }
   button:active { transform:translateY(2px) }
   #sound { margin-left:auto }
   .touch { display:none }
@@ -98,12 +99,14 @@
   }
   .embed main { width:min(100vw, calc(var(--height) * 16 / 9)) }
   .embed canvas { outline:none; box-shadow:none }
+  canvas:focus-visible { outline:3px solid #a2fff0; outline-offset:-3px }
   .embed footer, .embed noscript { display:none }
 </style>
+<output role="status" aria-live="polite" aria-atomic="true"></output>
 <main>
   <noscript>Enable JavaScript to play Bug Hop.</noscript>
   <div class="stage">
-    <canvas tabindex="0" width="480" height="270" aria-label="Bug Hop. Tap or press Space to start and jump. Hold to jump higher. Swipe down to duck. P or Escape to pause."></canvas>
+    <canvas tabindex="0" width="480" height="270" aria-label="Bug Hop. Tap or press Space to start and jump. Hold to jump higher. Swipe down to duck. P or Escape to pause. Enter or Space to retry."></canvas>
     <button id="pause" aria-label="Pause" aria-keyshortcuts="P Escape" hidden></button>
   </div>
   <footer>

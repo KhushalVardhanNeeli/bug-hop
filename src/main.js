@@ -53,8 +53,19 @@ function change(keys, id, down) {
 }
 
 function key(event) {
-  if (event.code === 'Space' && event.target.tagName === 'BUTTON') return
   const down = event.type === 'keydown'
+  if (event.key === 'Enter' || event.code === 'Space') {
+    if (event.target.closest?.('button, a')) return
+    if (event.key === 'Enter') {
+      if (game.mode === 'over' && down && !event.repeat) {
+        event.preventDefault()
+        canvas.focus({ preventScroll: true })
+        unlock()
+        input.buffer = jumpWindow
+      }
+      return
+    }
+  }
   if (event.code === 'KeyM' && down && !event.repeat) return sound.click()
   if (event.target === canvas && ['ArrowLeft','ArrowRight'].includes(event.code)) {
     event.preventDefault()
@@ -121,6 +132,17 @@ function draw() {
   overlay(ctx, game, reduced.matches, touch.matches)
 }
 
+const result = document.querySelector('output')
+function finishRun() {
+  game.newBest = game.events.includes('save')
+  if (game.newBest) save(game.best, game.bestDistance)
+  const record = game.newBest ? 'New best' : 'Best'
+  result.textContent = `Game over. Score ${game.score}. ${record} ${game.best}. Fireflies ${game.fireflies}. Close passes ${game.nearMisses}.`
+  if (!muted && !reduced.matches) {
+    try { navigator.vibrate?.(25) } catch { /* Device policy may block vibration. */ }
+  }
+}
+
 const clock = createClock(step => {
   const playing = game.mode === 'playing'
   if (input.cancelLaunch) {
@@ -129,12 +151,13 @@ const clock = createClock(step => {
   }
   advance(game, input, step)
   if (playing !== (game.mode === 'playing')) {
+    if (playing) finishRun()
+    else result.textContent = ''
     pauseButton.hidden = game.mode !== 'playing'
     document.body.classList.toggle('running', !pauseButton.hidden)
   }
   effects(game, step, reduced.matches)
   for (const event of game.events) play(event, game.multiplier)
-  if (game.events.includes('save')) save(game.best, game.bestDistance)
 })
 
 let resize, pending, host, intersection, changes

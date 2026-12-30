@@ -296,3 +296,27 @@ original / updated cold title timings were 774.9 / 717.3 / 688.6 ms and
 675.9 / 824.6 / 653.5 ms respectively. One updated startup task reached
 170 ms. The second layout passed all 60 crop comparisons with no footer
 overflow at 390 × 220. Check the same set after the control changes.
+
+### Control checks and fallbacks
+
+The Sound target was 42 px tall and is now 44 px. Pause remained at
+least 44 × 44 px. Chrome CDP safe-area overrides left the canvas
+rectangles unchanged. Insets in top, right, bottom, left order were
+47/0/34/0 at 390 × 844, 0/47/21/47 at 844 × 390, 24/0/20/0 at
+768 × 1024 and all zero at 1440 × 900. The run continued across
+rotations. Keyboard focus was visible in both views. A real collision
+in each view saved 67 points and 677 pixels and Enter restarted the run.
+
+A DOM observer saw one nonempty update per collision over six runs
+including ties. One 25 ms vibration call was recorded. Mute and reduced
+motion each suppressed it, and throwing or missing APIs allowed retry.
+Unsupported vibration is silent. The status region supplements the
+visible score and uses ordinary clipped HTML. The existing focus style
+uses `:focus-visible` on the target browser floor. No new resources.
+
+Fixed-seed Chrome at a frozen first frame, touch and mouse, standalone
+and embedded, produced 60 matching canvas rectangles and pixel crops.
+The 30 full embed screenshots matched. Sizes were the nine Phase 5
+pairs plus 320 × 568, 667 × 375, 1366 × 768, 1024 × 576, 500 × 320
+and 360 × 800. Only the surrounding standalone page gained visible
+copy. Physical haptics and actual screen reader speech remain unverified.

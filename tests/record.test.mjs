@@ -46,3 +46,13 @@ test('post remains ahead through a scenery wrap and never celebrates a collision
   assert.equal(g.mode, 'over')
   assert.ok(!g.events.includes('post'))
 })
+
+test('a tie keeps the saved distance and does not signal a new best', () => {
+  const g = run(undefined, { best: 42n, bestDistance: 420n })
+  g.score = 42n
+  g.blocks.push({ x: g.player.x, bottom: 0, height: 16 })
+  advance(g, { buffer: 0 }, dt)
+  assert.equal(g.mode, 'over')
+  assert.equal(g.bestDistance, 420n)
+  assert.deepEqual(g.events, ['death'])
+})

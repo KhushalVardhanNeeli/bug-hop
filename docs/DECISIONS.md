@@ -117,3 +117,16 @@ above the canvas. At short heights the footer can extend into the side
 margins within the safe width. This accommodates the 390 × 220 check
 without moving the camera. The linked author name opens the portfolio.
 Metadata and the link do not load any external resource.
+
+Use the existing save event to mark a strictly higher score, even if
+storage is blocked. A tie keeps the old distance. Enter feeds the same
+retry buffer as Space only at game over. Native button and link activation
+takes priority. The result is written once on collision, then cleared on
+the next run so repeated scores can be announced again. Request a single
+25 ms pulse when sound is on and reduced motion is off. No substitute
+effect is needed if the device declines.
+
+Keep the pause target within the top edge of the stage by clamping its
+centre to at least 22 px. At 390 px wide the original 44 px target
+extended 4.45 px above the stage. The icon stays where it was drawn.
+Use an inset focus ring so a full-width canvas shows keyboard focus.

@@ -33,7 +33,8 @@ Open [localhost on port 8000](http://127.0.0.1:8000/) in a modern browser. Stop 
 
 | Action | Keyboard | Touch or mouse |
 | --- | --- | --- |
-| Start or retry | Space or ↑ | Tap or click the game |
+| Start | Space or ↑ | Tap or click the game |
+| Retry | Enter, Space or ↑ | Tap or click the game |
 | Jump | Space or ↑ | Tap or click the game |
 | Jump higher | Hold the jump key | Hold the press |
 | Duck | Hold ↓ | Swipe down or hold Duck on touch screens |
@@ -54,7 +55,9 @@ The first five seconds stay at 160 pixels per second with low blocks and a wider
 
 Earn another bonus within **3.5 seconds** for double points. A third bonus and each one after it pay triple while the streak lasts. The glow fades when the chain ends. You keep every point, and distance always scores at the same rate.
 
-The small lantern post marks where your best run ended. Pass it for a chime and a shower of sparks. The post is safe to run through. A collision shows your score, best, fireflies and near-misses. Wait about a third of a second and press again to retry.
+The small lantern post marks where your best run ended. Pass it for a chime and a shower of sparks. The post is safe to run through. A collision shows your score, best, fireflies and near-misses. A new high score gets a **New best** label. Wait about a third of a second and press again to retry.
+
+The game announces the result once to screen readers. Supported devices give a short vibration on impact unless you mute the game or use reduced motion.
 
 Your best score and the distance for that run stay in this browser when storage is available. Older scores get a marker once you set a new record.
 

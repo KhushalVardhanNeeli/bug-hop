@@ -18,7 +18,7 @@ Use the [README iframe](../README.md#embedding) in a responsive 16:9 container. 
 
 ## Controls
 
-Click or tap the canvas to start or retry and give it keyboard focus. With focus, Space or ↑ also starts a run. During play, tap, click, press Space or press ↑ to jump. Hold for a higher jump. Hold ↓ or swipe down to duck. M toggles sound. P or the on-screen pause icon pauses and resumes the run. Escape also toggles pause on the standalone page. In the embed, Escape is reserved for the portfolio. Keep the close handler on the same-origin frame document because keystrokes inside a frame do not bubble to its parent.
+Click or tap the canvas to start or retry and give it keyboard focus. With focus, Space or ↑ also starts a run. Enter also works for a retry. During play, tap, click, press Space or press ↑ to jump. Hold for a higher jump. Hold ↓ or swipe down to duck. M toggles sound. P or the on-screen pause icon pauses and resumes the run. Escape also toggles pause on the standalone page. In the embed, Escape is reserved for the portfolio. Keep the close handler on the same-origin frame document because keystrokes inside a frame do not bubble to its parent.
 
 Press jump up to 100 ms before landing to spring back up. Hold a jump to catch a firefly for 10 points, or duck beneath a flyer for a 5-point close pass. Chain either within 3.5 seconds for double, then triple bonus points. Watch for the little lantern post at your previous best distance. Each run ends with your score, best, fireflies and near-misses.
 

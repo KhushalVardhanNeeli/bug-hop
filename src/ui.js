@@ -105,10 +105,10 @@ export function overlay(c, g, reduced = false, touch = false) {
     logo(c,'GAME OVER',touch ? 21 : 29,5)
     panel(c,left,top,width,height,ink)
     stat(c,'SCORE',a,digits(g.score),row,'white',scale)
-    stat(c,'BEST',b,digits(g.best),row,'#ffe55d',scale)
+    stat(c,g.newBest ? 'NEW BEST' : 'BEST',b,digits(g.best),row,'#ffe55d',scale)
     stat(c,'FIREFLIES',a,String(g.fireflies),counts,'#caff52',scale)
     stat(c,'NEAR MISSES',b,String(g.nearMisses),counts,'#ffbc79',scale)
-    prompt(c,touch ? 'TAP TO RETRY' : 'PRESS TO RETRY',168,reduced ? 0 : g.elapsed,touch)
+    prompt(c,touch ? 'TAP TO RETRY' : 'SPACE TO RETRY',168,reduced ? 0 : g.elapsed,touch)
   } else {
     panel(c,226,8,28,27,ink)
     c.fillStyle = '#fffce2'
