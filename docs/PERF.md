@@ -1,4 +1,11 @@
-# Phase 5 measurements
+# Bug Hop performance
+
+## Phase 5 measurements
+
+The original comparison covers `819a4b4` through `1af2e2f`. The first two
+one-minute samples are the timing reference. Warm heap growth from minute
+one to five fell from 16,976 to 15,672 bytes. Run timing checks in isolation.
+The overlapping control described below distorted the later samples.
 
 ## Before edits · 819a4b4
 

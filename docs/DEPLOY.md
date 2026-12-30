@@ -10,10 +10,11 @@ This is the default project URL for the verified Git remote `KhushalVardhanNeeli
 
 ## Repository description
 
-GitHub updated the Pages website link on rename but kept the previous description.
-As the owner, open [Bug Hop](https://github.com/KhushalVardhanNeeli/bug-hop),
-select the gear beside **About**, replace **Description** with the text below
-and select **Save changes**. Leave the Website field and topics unchanged.
+Only the owner should change these settings. Open [Bug Hop](https://github.com/KhushalVardhanNeeli/bug-hop),
+select the gear beside **About** and check **Website** against
+`https://khushalvardhanneeli.github.io/bug-hop/`. Use the description below
+and add the topics `game`, `pixel-art`, `canvas` and `javascript`. Select
+**Save changes**.
 
 > Bug Hop is a Canvas endless runner with a lantern character, fireflies and procedural art and sound.
 

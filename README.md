@@ -2,6 +2,8 @@
 
 [**Play online**](https://khushalvardhanneeli.github.io/bug-hop/)
 
+[Khushal Vardhan Neeli’s portfolio](https://khushalvardhanneeli.github.io/)
+
 A little glass lantern runs through an alpine forest in this game inspired by classic endless runners. Hold a jump to catch a firefly over a lava block, or slip under a low flyer for a close pass. Chain bonuses to light up the trail as dusk fades into night. Each retry gives your lantern a new look.
 
 ## Embedding
@@ -63,6 +65,8 @@ The game uses native JavaScript modules, a 480 × 270 Canvas and a fixed 120 Hz 
 ## Tests
 
 With a recent Node.js version (tested on Node 24), run `node --test` from this directory. The suite covers all four screens, character symmetry, jump clearance, ducking, restart, large scores, an hour of simulated play, relative module paths, page metadata, embedding, manual pause, hidden frames, mute storage, swipe duration, buffered jumps, bonus streaks, palette transitions and record markers.
+
+See the [documentation index](docs/README.md) for the browser checks, design notes and release steps.
 
 ## NOTICE
 

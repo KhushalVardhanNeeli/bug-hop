@@ -83,6 +83,11 @@ without retaining 1200 score-dependent sky textures.
 
 ## Bug Hop name check
 
+The owner authorised the final rename from Lantern Leap to Bug Hop and
+from `endless-runner` to `bug-hop`. Release `82a6c39` passed 32 tests and
+36 local browser configurations. Pages served `main` at the root. The old
+`/endless-runner/` path returned 404 after the move.
+
 On 29 December 2026 a search found [devGrainne’s Bug Hop](https://devgrainne.itch.io/bug-hop),
 a puzzle game. The [developer’s announcement](https://www.reddit.com/r/playmygame/comments/1sk9ejs/)
 also lists iOS and Android releases. The owner chose Bug Hop for this
