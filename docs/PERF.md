@@ -320,3 +320,110 @@ The 30 full embed screenshots matched. Sizes were the nine Phase 5
 pairs plus 320 × 568, 667 × 375, 1366 × 768, 1024 × 576, 500 × 320
 and 360 × 800. Only the surrounding standalone page gained visible
 copy. Physical haptics and actual screen reader speech remain unverified.
+
+### Final browser checks
+
+Chrome 159.0.8154.113, Firefox 159 and WebKit 27.2 each passed all
+18 combinations of the nine Phase 5 sizes and the two motion settings,
+both standalone and inside an iframe. There were no console errors,
+warnings or outside requests. Checks covered blocked storage, focus,
+parent scroll, Escape ownership, pause, CSS hiding, visibility changes,
+announcement count, pulse suppression, retry and frame removal.
+
+The first Firefox pass timed out on Enter after the harness hid and
+restored the iframe. Inspecting focus and key delivery showed focus in
+the host and no key event in the game. The repeat tapped inside again
+when necessary. All 18 Firefox pairs then passed with the same game
+code. Physical phones, branded Safari, Edge and previous majors remain
+unverified.
+
+### Rejected credit wrapper · 5fcc710
+
+9 requests, 20,102 B. Five alternating cold loads shifted the median
+from 753.2 to 721.5 ms. Largest startup task 195 → 128 ms. Native and
+4× median / p95 stayed 16.7 / 16.8 and 16.7 / 16.9 ms. Peaks 17.6 and
+49.9 ms. No play long tasks or frames above 50 ms. Heap after warmup
+and each minute was 1,887,924 / 2,145,768 / 2,134,380 / 2,145,616 /
+2,139,144 / 2,163,928 B. Closes 11–16 stayed at 857,348 B.
+
+Despite smaller growth, the initial playing heap increased. Three fresh
+sessions per build confirmed medians of 1,823,468 / 1,886,296 B. Heap
+snapshots showed more browser function templates. In isolated HTML
+probes, removing the schema or the link did not resolve this. Changing
+the heading's containing div to a section measured 1,809,324 / 1,810,572 /
+1,813,332 / 1,810,572 B after starting play, versus 1,880,788 /
+1,883,788 B with the div. The browser's internal reason is unverified.
+
+Replace just that wrapper in `index.html`. Target the initial playing
+heap. Repeat the comparison with the same text, 60 screenshots and
+the browser matrix. No adjustment to gameplay or drawing.
+
+### Section and release measurements
+
+The semantic section keeps all copy and the previous layout. All 34
+Node tests passed. All 60 screenshot comparisons and the 54 browser
+pairs passed again, with no browser warnings or errors. Three fresh
+playing-heap checks with each version gave medians of 1,820,464 B
+original and 1,818,904 B revised.
+
+Chrome, 20,840 → **20,106 B**, 12 → **9 requests**. Three title loads
+687.7 / 767.3 / 665.1 ms, median 687.7 ms versus 761.5 ms initially.
+Five further alternating pairs measured 763.5 / 1031.7 / 931.4 / 724.4 /
+794.6 ms original and 730.2 / 793 / 753.2 / 717.6 / 690.8 ms revised.
+Paired medians 794.6 → 730.2 ms, longest startup task 220 → 91 ms.
+
+| Minute | CPU | Median ms | p95 ms | Peak ms | Over 50 ms | Heap B |
+|---|---|---:|---:|---:|---:|---:|
+| Start | Native | | | | | 1,814,408 |
+| 1 | Native | 16.7 | 16.9 | 17.6 | 0 | 2,075,400 |
+| 2 | 4× | 16.7 | 49.8 | 166.6 | 79 | 2,075,864 |
+| 3 | Native | 16.7 | 16.9 | 17.8 | 0 | 2,084,872 |
+| 4 | Native | 16.7 | 16.9 | 17.6 | 0 | 2,091,240 |
+| 5 | Native | 16.7 | 16.9 | 17.6 | 0 | 2,101,472 |
+
+Longest play task 90 ms at 4×. This run missed both p95 targets and
+the 50 ms ceiling. Warm heap growth 26,072 B versus 19,636 B initially.
+Closes 1–5 grew 16,224 B in each build. Closes 11–16 stayed at 857,348 B
+with one host document, eight nodes and zero listeners. The first pair
+of five-minute measurements alone could not establish equal performance.
+
+### Back-to-back repeat
+
+Repeat in the same Chrome process, original first. Both native minutes
+were 16.7 / 16.9 ms median / p95 with no intervals over 50 ms. Both
+4× minutes stalled. Median 16.7 ms each, p95 50.0 → 49.8 ms, 104 → 74
+intervals above 50 ms. Long tasks fell from 112 to 74 and their total
+duration from 6,676 to 4,603 ms. The single longest task increased
+from 100 to 113 ms and peak interval from 100.2 to 116.9 ms.
+
+| JS heap B | Start | Minute 1 | Minute 2 | Minute 3 | Minute 4 | Minute 5 |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 1,823,184 | 2,078,192 | 2,080,648 | 2,088,380 | 2,095,880 | 2,099,200 |
+| Revised | 1,819,380 | 2,079,636 | 2,089,244 | 2,088,664 | 2,095,728 | 2,080,772 |
+
+The revised fifth minute included a 20,190 ms rAF gap without a reported
+long task during a connection interruption. Three intervals exceeded
+50 ms and p95 reached 17.6 ms. Treat that minute as interrupted. Neither
+flat heap during play nor an improvement in its growth is established.
+No accumulation was observed in the warmed iframe test.
+
+### Reverse-order timing check
+
+Run the same two timed minutes outside the sandbox, revised build first.
+Windows reported 18% battery and the browser was now delivering roughly
+30 fps. Compare within this pair. Do not average it with the 60 Hz runs.
+
+| Build | CPU | Median ms | p95 ms | Peak ms | Over 50 ms | Longest task ≥50 ms |
+|---|---|---:|---:|---:|---:|---:|
+| Original | Native | 33.3 | 33.6 | 34.1 | 0 | None |
+| Revised | Native | 33.3 | 33.6 | 34.5 | 0 | None |
+| Original | 4× | 33.3 | 33.5 | 66.7 | 3 | 66 ms |
+| Revised | 4× | 33.3 | 33.5 | 66.6 | 1 | 61 ms |
+
+Keep the section. The fresh heap increase did not recur. The page
+transfers 734 fewer bytes and uses three fewer requests. Both matched
+timing comparisons showed equal or lower p95 and fewer intervals over
+50 ms in the first two minutes. The peak increase did not repeat.
+There is no consistent measured slowdown across the pairs. The absolute
+frame targets remain open on this machine. The interrupted heap sample
+and variation between sessions preclude a guarantee on memory growth.
