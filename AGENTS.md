@@ -143,6 +143,9 @@ and Chromium, Firefox and WebKit console output. Mark unavailable measurements
   manual pause too and resume after input.
 - Wait for styles and load before reading layout. Check Firefox for early
   layout warnings. Wait for iframe load before testing canvas visibility.
+- Firefox can return focus to the host after CSS hides the frame. In a
+  keyboard test, check focus after restoring it and tap inside again if
+  needed. Leave focus with the host until the player acts.
 - Apply input on the next fixed step. Do not wait for a click. Suppress
   double-tap zoom, text selection and tap highlights. Keep
   `overscroll-behavior: none`, `100dvh` with a `100vh` fallback and safe-area

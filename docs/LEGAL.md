@@ -2,6 +2,15 @@
 
 Reviewed again on 27 December 2026. This is a good-faith source and visual review. It cannot establish legal clearance or rule out similarities to works outside the repository. It provides no legal advice.
 
+## Source map after the 30 December 2026 update
+
+The review below records the earlier file names and counts. The player
+and obstacles now share `src/actors.js`. Sound and particles share
+`src/feedback.js`. Browser input lives in `src/main.js`. The artwork and
+sound routines are unchanged. The page now identifies the game and its
+author in metadata, structured data and a portfolio link. These URLs
+cause no external requests during load or play.
+
 ## File inventory
 
 The release scan covered all 27 files outside Git's internal directory. The entry page, 12 JavaScript modules, five Node test files, seven Markdown files and MIT license are UTF-8 text. The hosting marker `.nojekyll` is empty. No images, sprite sheets, audio files, fonts, archives or other binary assets were found.
